@@ -1,6 +1,7 @@
 import { TextInput, Select, RadioGroup, Field } from '../../components/Form'
 import { AGAMA, JENIS_KELAMIN, GOLONGAN_DARAH, METODE_BAYAR } from '../../config/kgen'
 import { rupiah } from '../../lib/format'
+import DateInput from '../../components/DateInput'
 
 // Properti label/wajib/tampil tiap kolom diambil dari settings.fields (Admin > Edit Form)
 const prop = (fields, k) => {
@@ -18,7 +19,7 @@ export function StepBiodata({ data, set, err, fields }) {
       {jk.tampil && <RadioGroup name="jk" label={jk.label} required={jk.required} value={data.jk} onChange={(v) => set('jk', v)} options={JENIS_KELAMIN} error={err.jk} />}
       <div className="row">
         {tempat.tampil && <TextInput id="tempatLahir" label={tempat.label} required={tempat.required} value={data.tempatLahir} onChange={(v) => set('tempatLahir', v)} error={err.tempatLahir} />}
-        <TextInput id="tglLahir" type="date" label={tgl.label} required={tgl.required} value={data.tglLahir} onChange={(v) => set('tglLahir', v)} error={err.tglLahir} />
+        <DateInput id="tglLahir" label={tgl.label} required={tgl.required} value={data.tglLahir} onChange={(v) => set('tglLahir', v)} error={err.tglLahir} />
       </div>
       {gol.tampil && (
         <RadioGroup

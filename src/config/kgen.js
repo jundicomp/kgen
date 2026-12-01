@@ -78,6 +78,7 @@ export const DEFAULT_SETTINGS = {
   harga: 350000,
   tampilkanHarga: true, // false = harga disembunyikan di halaman publik
   rekening: { bank: 'BSI', nomor: '1234567890', atasNama: 'Asma Learning Center' },
+  waAdmin: '081200000000', // nomor WA admin (dummy) untuk tombol 'Hubungi admin'
   nomor: { prefix: 'SA', kode: '2424', cabang: 'BDG' },
   // angka hasil tanggal lahir (1–9) → kode tipe K-Gen
   peta: { 1: 'Ti', 2: 'Te', 3: 'Ai', 4: 'Ae', 5: 'A', 6: 'Li', 7: 'Le', 8: 'Ki', 9: 'Ke' },

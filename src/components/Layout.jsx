@@ -8,8 +8,11 @@ export default function Layout() {
       <header className="header">
         <div className="header-in">
           <NavLink to="/" className="logo">
-            K-Gen
-            <small>Kecerdasan Genetika · Asma Learning Center</small>
+            <img src={`${import.meta.env.BASE_URL}brand/logo-alc.png`} alt="" className="logo-img" width="40" height="40" />
+            <span>
+              K-Gen
+              <small>Kecerdasan Genetika · Asma Learning Center</small>
+            </span>
           </NavLink>
           <nav className="nav">
             <NavLink to="/" end>Daftar Tes</NavLink>

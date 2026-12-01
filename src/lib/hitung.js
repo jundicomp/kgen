@@ -56,3 +56,22 @@ export function buatNomorSertifikat(urut, tglDaftarISO, cfg) {
   const [y, m, d] = tglDaftarISO.split('-')
   return `${cfg.prefix}.${cfg.kode}.${d}${m}${y.slice(2)}.${String(urut).padStart(4, '0')} ${cfg.cabang}`
 }
+
+/**
+ * Teks rincian perhitungan untuk ditampilkan.
+ * digit:  "0 + 1 + 1 + 2 + 2 + 0 + 2 + 6 = 14"
+ * jumlah: "14 → 1 + 4 = 5"  (bisa beberapa tahap: "29 → 2 + 9 = 11 → 1 + 1 = 2")
+ * akhir:  "5 = A : Air"
+ */
+export function rincianPerhitungan(lahir, tipe, namaTipe) {
+  const digit = `${lahir.digit.join(' + ')} = ${lahir.langkah[0]}`
+  let jumlah
+  if (lahir.langkah.length === 1) jumlah = `${lahir.langkah[0]} (sudah 1 digit)`
+  else {
+    jumlah = String(lahir.langkah[0])
+    for (let i = 1; i < lahir.langkah.length; i++) {
+      jumlah += ` → ${String(lahir.langkah[i - 1]).split('').join(' + ')} = ${lahir.langkah[i]}`
+    }
+  }
+  return { digit, jumlah, akhir: `${lahir.angka} = ${tipe} : ${namaTipe}` }
+}

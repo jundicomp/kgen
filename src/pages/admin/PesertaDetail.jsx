@@ -1,10 +1,12 @@
 import Modal from '../../components/Modal'
-import { hitungHasil } from '../../lib/hitung'
+import HasilKartu from '../../components/HasilElemen'
+import { hitungHasil, rincianPerhitungan } from '../../lib/hitung'
 import { tanggalID, linkWA } from '../../lib/format'
 import { TIPE_KGEN, GAYA_BELAJAR, STATUS_BAYAR } from '../../config/kgen'
 
 export default function PesertaDetail({ peserta: p, settings, onClose, onEdit }) {
   const h = hitungHasil(p, settings)
+  const r = rincianPerhitungan(h.lahir, h.tipe, TIPE_KGEN[h.tipe])
   const pesan = `Halo ${p.nama}, berikut info Tes K-Gen Anda.\nNomor sertifikat: ${p.nomor}\nStatus: ${STATUS_BAYAR[p.status]}\nCek: ${window.location.origin}${import.meta.env.BASE_URL}cek`
   return (
     <Modal
@@ -19,19 +21,17 @@ export default function PesertaDetail({ peserta: p, settings, onClose, onEdit })
       }
     >
       <div className="detail-grid">
-        <div className="hasil-box">
-          <span className="muted small">Hasil tes K-Gen</span>
-          <div className="hasil-kode">{h.tipe}</div>
-          <div>{TIPE_KGEN[h.tipe]}</div>
+        <div>
+          <HasilKartu tipe={h.tipe} gaya={h.gaya.dominan} compact />
           <div className={`badge s-${p.status} mt`}>{STATUS_BAYAR[p.status]}</div>
           <p className="note">{p.status === 'lunas' ? 'Sertifikat sudah terbit.' : 'Sertifikat belum terbit sampai status Lunas.'}</p>
         </div>
         <div>
           <h3>Rincian perhitungan</h3>
-          <div className="summary">
-            <div><span>Digit tanggal lahir</span><b>{h.lahir.digit.join(' + ')}</b></div>
-            <div><span>Penjumlahan</span><b>{h.lahir.langkah.join(' → ')}</b></div>
-            <div><span>Angka akhir</span><b>{h.lahir.angka} → {h.tipe}</b></div>
+          <div className="rincian">
+            <div><span>Digit tanggal lahir <em>(d+d+m+m+y+y+y+y)</em></span><b>{r.digit}</b></div>
+            <div><span>Penjumlahan</span><b>{r.jumlah}</b></div>
+            <div><span>Angka akhir</span><b className="hasil-akhir">{r.akhir}</b></div>
           </div>
           <h3 className="mt">Skor gaya belajar</h3>
           <div className="barlist">

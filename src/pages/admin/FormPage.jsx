@@ -15,7 +15,7 @@ function BarisKolom({ k, f, onChange }) {
     <div className="kolom-row">
       <div className="kolom-label">
         <input className="input sm" value={f.label} onChange={(e) => onChange({ ...f, label: e.target.value })} aria-label={`Label kolom ${k}`} />
-        {terkunci && <span className="small muted">Wajib sistem (dipakai untuk perhitungan/identitas)</span>}
+        {terkunci && <span className="small muted">Dikunci sistem (dipakai untuk identitas/perhitungan)</span>}
       </div>
       <label className={`mini-switch ${terkunci ? 'disabled' : ''}`}>
         <input type="checkbox" checked={f.tampil !== false} disabled={terkunci} onChange={(e) => onChange({ ...f, tampil: e.target.checked, wajib: e.target.checked ? f.wajib : false })} />
@@ -38,6 +38,7 @@ export default function FormPage() {
   const [hapusIdx, setHapusIdx] = useState(null)
   const [resetForm, setResetForm] = useState(false)
   const [err, setErr] = useState('')
+  const [tab, setTab] = useState('biodata')
 
   const ubah = JSON.stringify(fields) !== JSON.stringify(settings.fields) || JSON.stringify(soal) !== JSON.stringify(settings.soal)
 
@@ -89,25 +90,26 @@ export default function FormPage() {
         </div>
       </div>
 
-      <section className="card">
-        <h3>Kolom pendaftaran</h3>
-        <p className="note">Ubah label, sembunyikan kolom yang tidak diperlukan, dan tentukan mana yang wajib.</p>
-        <div className="kolom-group">
-          <div className="kolom-title">Biodata</div>
-          {URUTAN_BIODATA.map((k) => <BarisKolom key={k} k={k} f={fields[k]} onChange={(v) => setField(k, v)} />)}
-        </div>
-        <div className="kolom-group">
-          <div className="kolom-title">Kontak</div>
-          {URUTAN_KONTAK.map((k) => <BarisKolom key={k} k={k} f={fields[k]} onChange={(v) => setField(k, v)} />)}
-        </div>
-      </section>
+      <div className="tabs big" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === 'biodata'} className={tab === 'biodata' ? 'on' : ''} onClick={() => setTab('biodata')}>Biodata <span className="tab-n">{URUTAN_BIODATA.length}</span></button>
+        <button type="button" role="tab" aria-selected={tab === 'kontak'} className={tab === 'kontak' ? 'on' : ''} onClick={() => setTab('kontak')}>Kontak <span className="tab-n">{URUTAN_KONTAK.length}</span></button>
+        <button type="button" role="tab" aria-selected={tab === 'soal'} className={tab === 'soal' ? 'on' : ''} onClick={() => setTab('soal')}>Soal tes gaya belajar <span className="tab-n">{soal.length}</span></button>
+      </div>
 
-      <section className="card mt">
-        <div className="page-head" style={{ marginBottom: 0 }}>
-          <div>
-            <h3 style={{ margin: 0 }}>Soal tes gaya belajar ({soal.length})</h3>
-            <p className="note">Setiap opsi jawaban diberi kunci: Visual, Auditori, atau Kinestetik.</p>
-          </div>
+      {tab !== 'soal' && (
+        <section className="card">
+          <h3>{tab === 'biodata' ? 'Kolom biodata' : 'Kolom kontak'}</h3>
+          <p className="note">Ubah label, sembunyikan kolom yang tidak diperlukan, dan tentukan mana yang wajib.</p>
+          <div className="kolom-head"><span>Label kolom</span><span>Tampil</span><span>Wajib</span></div>
+          {(tab === 'biodata' ? URUTAN_BIODATA : URUTAN_KONTAK).map((k) => <BarisKolom key={k} k={k} f={fields[k]} onChange={(v) => setField(k, v)} />)}
+        </section>
+      )}
+
+      {tab === 'soal' && (
+      <section className="card">
+        <h3>Soal tes gaya belajar ({soal.length})</h3>
+        <div className="page-head" style={{ marginBottom: 0, alignItems: 'center' }}>
+          <p className="note" style={{ margin: 0 }}>Setiap opsi jawaban diberi kunci: Visual, Auditori, atau Kinestetik.</p>
           <button type="button" className="btn ghost sm" onClick={() => setResetForm(true)}>Kembalikan soal bawaan</button>
         </div>
         <div className="warn">Mengubah soal atau kunci juga mengubah hasil gaya belajar peserta lama saat dihitung ulang. Sebaiknya atur soal sebelum tes dibuka.</div>
@@ -146,6 +148,7 @@ export default function FormPage() {
         ))}
         <button type="button" className="btn ghost full mt" onClick={tambahSoal}><IconPlus size={18} />&nbsp;Tambah soal</button>
       </section>
+      )}
 
       <div className={`savebar ${ubah ? 'on' : ''}`}>
         <span>{err ? <span className="error" style={{ margin: 0 }}>{err}</span> : 'Ada perubahan form yang belum disimpan.'}</span>

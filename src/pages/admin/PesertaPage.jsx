@@ -15,7 +15,7 @@ function unduhCSV(baris, settings) {
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
   const isi = baris.map((p) => {
     const h = hitungHasil(p, settings)
-    return [p.nomor, p.tglDaftar, p.nama, p.jk, p.agama, p.tempatLahir, p.tglLahir, p.golDarah, p.alamat, p.email, p.wa, `${h.tipe} (${TIPE_KGEN[h.tipe]})`, GAYA_BELAJAR[h.gaya.dominan], STATUS_BAYAR[p.status], p.metode, p.sumber].map(esc).join(',')
+    return [p.nomor, tanggalID(p.tglDaftar), p.nama, p.jk, p.agama, p.tempatLahir, tanggalID(p.tglLahir), p.golDarah, p.alamat, p.email, p.wa, `${h.tipe} (${TIPE_KGEN[h.tipe]})`, GAYA_BELAJAR[h.gaya.dominan], STATUS_BAYAR[p.status], p.metode, p.sumber].map(esc).join(',')
   })
   const blob = new Blob(['﻿' + [kolom.map(esc).join(','), ...isi].join('\n')], { type: 'text/csv;charset=utf-8' })
   const a = document.createElement('a')

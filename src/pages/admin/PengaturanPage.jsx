@@ -78,6 +78,8 @@ export default function PengaturanPage() {
             <TextInput id="norek" label="Nomor rekening" value={f.rekening.nomor} onChange={(v) => set('rekening.nomor', v)} inputMode="numeric" />
           </div>
           <TextInput id="an" label="Atas nama" value={f.rekening.atasNama} onChange={(v) => set('rekening.atasNama', v)} />
+          <h3 className="mt-lg">Kontak admin</h3>
+          <TextInput id="waAdmin" type="tel" label="No. WhatsApp admin" hint="(untuk tombol 'Hubungi admin' di halaman Cek)" value={f.waAdmin} onChange={(v) => set('waAdmin', v)} placeholder="08xxxxxxxxxx" />
         </section>
 
         <section className="card">

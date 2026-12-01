@@ -7,6 +7,7 @@ import { rupiah } from '../../lib/format'
 import { validasiBiodata, validasiKontak, validasiTes, validasiBayar, normalisasiWA } from '../../lib/validasi'
 import { StepBiodata, StepKontak, StepTes, StepBayar } from './Steps'
 import DaftarSelesai from './DaftarSelesai'
+import { ElemenArt } from '../../components/HasilElemen'
 
 const LANGKAH = ['Biodata', 'Kontak', 'Tes gaya belajar', 'Pembayaran']
 const KOSONG = { nama: '', agama: '', jk: '', tempatLahir: '', tglLahir: '', golDarah: '', alamat: '', email: '', wa: '', metode: '', buktiNama: '', setuju: false }
@@ -124,14 +125,21 @@ export default function DaftarPage() {
   if (!mulai) {
     return (
       <div className="landing">
-        <h1>Kenali kecerdasan genetika dan gaya belajar Anda</h1>
-        <p className="muted lead">
-          Isi biodata, jawab {soal.length || 15} pertanyaan gaya belajar, lalu selesaikan pembayaran. Sertifikat hasil tes terbit otomatis setelah pembayaran diverifikasi admin.
-        </p>
-        <div className="card landing-card">
+        <div className="sheet">
+          <img src={`${import.meta.env.BASE_URL}brand/logo-kgen-full.png`} alt="K-Gen Kecerdasan Genetika — Asma Learning Center" className="sheet-logo" width="160" height="198" />
+          <span className="sheet-kicker">Tes Kecerdasan Genetika & Gaya Belajar</span>
+          <h1>Kenali kecerdasan genetika dan gaya belajar Anda</h1>
+          <p className="muted lead">
+            Isi biodata, jawab {soal.length || 15} pertanyaan gaya belajar, lalu selesaikan pembayaran. Sertifikat hasil tes terbit setelah pembayaran diverifikasi admin.
+          </p>
+          <div className="elemen-strip" aria-label="Lima elemen K-Gen">
+            {['Tanah', 'Api', 'Air', 'Logam', 'Kayu'].map((e) => (
+              <span key={e} className={`es-item es-${e.toLowerCase()}`}><ElemenArt elemen={e} size={34} />{e}</span>
+            ))}
+          </div>
           {settings?.tampilkanHarga && (
             <div className="landing-price">
-              <span className="muted small">Biaya tes</span>
+              <span className="small">Biaya tes</span>
               <div className="price">{rupiah(settings.harga)}</div>
             </div>
           )}
@@ -141,7 +149,7 @@ export default function DaftarPage() {
             <li><b>Verifikasi admin</b><span>Pembayaran dicek</span></li>
             <li><b>Sertifikat terbit</b><span>Bisa dicek kapan saja</span></li>
           </ol>
-          <button type="button" className="btn big full" onClick={() => { setMulai(true); keAtas() }} disabled={!settings}>
+          <button type="button" className="btn gold big full" onClick={() => { setMulai(true); keAtas() }} disabled={!settings}>
             Mulai daftar
           </button>
           <p className="note center-text">Sudah pernah mendaftar? <Link to="/cek">Cek status sertifikat</Link></p>

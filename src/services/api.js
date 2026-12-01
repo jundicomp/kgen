@@ -129,6 +129,20 @@ export async function updatePeserta(id, perubahan) {
   return hasil
 }
 
+/** Peserta mengunggah bukti transfer dari halaman Cek → status jadi Menunggu verifikasi */
+export async function kirimBuktiBayar(id, namaFile) {
+  await jeda()
+  let hasil = null
+  simpanSemua(
+    semuaPeserta().map((p) => {
+      if (p.id !== id) return p
+      hasil = { ...p, buktiNama: namaFile, metode: 'Transfer', status: p.status === 'belum' ? 'verif' : p.status, diubah: new Date().toISOString() }
+      return hasil
+    }),
+  )
+  return hasil
+}
+
 export async function hapusPeserta(id) {
   await jeda(150)
   simpanSemua(semuaPeserta().filter((p) => p.id !== id))
