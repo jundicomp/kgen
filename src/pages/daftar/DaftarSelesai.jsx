@@ -14,7 +14,7 @@ export default function DaftarSelesai({ peserta, settings, onBaru }) {
       /* clipboard tidak diizinkan */
     }
   }
-  const pesan = `Halo ${peserta.nama}, pendaftaran Tes K-Gen berhasil.\nNomor sertifikat: ${peserta.nomor}\nCek status: ${window.location.origin}/cek`
+  const pesan = `Halo ${peserta.nama}, pendaftaran Tes K-Gen berhasil.\nNomor sertifikat: ${peserta.nomor}\nCek status: ${window.location.origin}${import.meta.env.BASE_URL}cek`
 
   return (
     <div className="card done">
