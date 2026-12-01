@@ -25,8 +25,12 @@ npm run preview  # coba hasil build di http://localhost:4173
 - [x] Halaman depan — Daftar Tes (4 langkah: biodata, kontak, tes, pembayaran) + halaman berhasil
 - [x] Cek Sertifikat — versi awal (cek status)
 - [ ] Tampilan sertifikat + unduh PDF
-- [ ] Halaman admin: login, dashboard, data peserta (CRUD), pengaturan
+- [x] Halaman admin: login (demo), dashboard + infografis, data peserta (CRUD + ekspor CSV), pengaturan
 - [ ] Backend / database asli
+
+## Login admin (demo)
+
+Buka `/admin` → username `admin`, kata sandi `admin123`. Login ini **masih simulasi di browser** dan wajib diganti dengan login lewat backend sebelum dipakai sungguhan.
 
 ## Struktur folder
 
@@ -40,6 +44,8 @@ src/
   components/           Layout (header/footer), komponen form, stepper
   pages/daftar/         Halaman Daftar Tes (DaftarPage, Steps, DaftarSelesai)
   pages/CekPage.jsx     Halaman Cek Sertifikat
+  pages/admin/          Login, AdminLayout (sidebar), Dashboard, Peserta (+Form, Detail), Pengaturan
+  services/contoh.js    Generator data contoh untuk mencoba admin
   index.css             Tema hijau–putih
 ```
 

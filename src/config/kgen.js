@@ -51,6 +51,7 @@ export const SOAL = [
 // Pengaturan default (DUMMY)
 export const DEFAULT_SETTINGS = {
   harga: 350000,
+  tampilkanHarga: true, // false = harga disembunyikan di halaman publik
   rekening: { bank: 'BSI', nomor: '1234567890', atasNama: 'Asma Learning Center' },
   nomor: { prefix: 'SA', kode: '2424', cabang: 'BDG' },
   // angka hasil tanggal lahir (1–9) → kode tipe K-Gen
@@ -58,3 +59,7 @@ export const DEFAULT_SETTINGS = {
   // kunci jawaban per soal: [opsi a, opsi b, opsi c]
   kunci: SOAL.map((_, i) => (i === 3 ? ['A', 'V', 'K'] : ['V', 'A', 'K'])),
 }
+
+// Akun admin DEMO — hanya untuk pengembangan (login masih simulasi di browser).
+// Ganti dengan login lewat backend sebelum dipakai sungguhan.
+export const ADMIN_DEMO = { username: 'admin', password: 'admin123', nama: 'Admin ALC' }

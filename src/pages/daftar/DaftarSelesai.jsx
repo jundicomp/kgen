@@ -14,6 +14,7 @@ export default function DaftarSelesai({ peserta, settings, onBaru }) {
       /* clipboard tidak diizinkan */
     }
   }
+  const biaya = settings.tampilkanHarga ? ` ${rupiah(settings.harga)}` : ''
   const pesan = `Halo ${peserta.nama}, pendaftaran Tes K-Gen berhasil.\nNomor sertifikat: ${peserta.nomor}\nCek status: ${window.location.origin}${import.meta.env.BASE_URL}cek`
 
   return (
@@ -37,8 +38,9 @@ export default function DaftarSelesai({ peserta, settings, onBaru }) {
         {peserta.status === 'verif'
           ? 'Bukti transfer sudah kami terima dan akan diverifikasi admin.'
           : peserta.metode === 'Transfer'
-            ? `Silakan transfer ${rupiah(settings.harga)} ke ${settings.rekening.bank} ${settings.rekening.nomor} a.n. ${settings.rekening.atasNama}.`
-            : `Silakan bayar ${rupiah(settings.harga)} di lokasi.`}{' '}
+            ? `Silakan transfer${biaya} ke ${settings.rekening.bank} ${settings.rekening.nomor} a.n. ${settings.rekening.atasNama}.`
+            : `Silakan lakukan pembayaran${biaya} di lokasi.`}{' '}
+        {!settings.tampilkanHarga && 'Rincian biaya akan dikirim admin melalui WhatsApp. '}
         Sertifikat terbit setelah status menjadi <b>Lunas</b>.
       </p>
 

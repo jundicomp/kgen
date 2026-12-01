@@ -2,6 +2,11 @@ import { Routes, Route, Link } from 'react-router-dom'
 import Layout from './components/Layout'
 import DaftarPage from './pages/daftar/DaftarPage'
 import CekPage from './pages/CekPage'
+import LoginPage from './pages/admin/LoginPage'
+import AdminLayout from './pages/admin/AdminLayout'
+import DashboardPage from './pages/admin/DashboardPage'
+import PesertaPage from './pages/admin/PesertaPage'
+import PengaturanPage from './pages/admin/PengaturanPage'
 
 function NotFound() {
   return (
@@ -16,11 +21,19 @@ function NotFound() {
 export default function App() {
   return (
     <Routes>
+      {/* Halaman publik */}
       <Route element={<Layout />}>
         <Route index element={<DaftarPage />} />
         <Route path="cek" element={<CekPage />} />
-        {/* Halaman admin menyusul: /admin, /admin/peserta, /admin/pengaturan */}
         <Route path="*" element={<NotFound />} />
+      </Route>
+
+      {/* Halaman admin */}
+      <Route path="admin/login" element={<LoginPage />} />
+      <Route path="admin" element={<AdminLayout />}>
+        <Route index element={<DashboardPage />} />
+        <Route path="peserta" element={<PesertaPage />} />
+        <Route path="pengaturan" element={<PengaturanPage />} />
       </Route>
     </Routes>
   )

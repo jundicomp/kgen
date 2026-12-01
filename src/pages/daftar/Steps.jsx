@@ -68,7 +68,7 @@ export function StepBayar({ data, set, err, settings }) {
     <>
       <div className="summary">
         <div><span>Peserta</span><b>{data.nama}</b></div>
-        <div><span>Biaya tes</span><b>{rupiah(settings.harga)}</b></div>
+        <div><span>Biaya tes</span><b>{settings.tampilkanHarga ? rupiah(settings.harga) : 'Diinformasikan admin via WhatsApp'}</b></div>
       </div>
       <RadioGroup name="metode" label="Metode pembayaran" required value={data.metode} onChange={(v) => set('metode', v)} options={METODE_BAYAR} error={err.metode} />
       {data.metode === 'Transfer' && (

@@ -21,7 +21,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="footer">
-        © {TAHUN} Asma Learning Center · Tes K-Gen (Kecerdasan Genetika)
+        © {TAHUN} Asma Learning Center · Tes K-Gen (Kecerdasan Genetika) · <NavLink to="/admin">Admin</NavLink>
       </footer>
     </>
   )

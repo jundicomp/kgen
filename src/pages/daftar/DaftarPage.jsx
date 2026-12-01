@@ -105,8 +105,13 @@ export default function DaftarPage() {
           Isi biodata, jawab 15 pertanyaan gaya belajar, lalu selesaikan pembayaran. Sertifikat hasil tes terbit otomatis setelah pembayaran diverifikasi admin.
         </p>
         <div className="card price-card">
-          <span className="muted small">Biaya tes</span>
-          <div className="price">{settings ? rupiah(settings.harga) : '…'}</div>
+          {settings?.tampilkanHarga && (
+            <>
+              <span className="muted small">Biaya tes</span>
+              <div className="price">{rupiah(settings.harga)}</div>
+            </>
+          )}
+          {settings && !settings.tampilkanHarga && <h3>Alur tes</h3>}
           <ol className="alur">
             <li>Isi form & tes (± 10 menit)</li>
             <li>Bayar via transfer atau di lokasi</li>
