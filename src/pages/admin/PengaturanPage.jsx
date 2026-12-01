@@ -5,7 +5,6 @@ import { TextInput } from '../../components/Form'
 import { saveSettings, resetSettings, isiDataContoh, hapusSemuaData } from '../../services/api'
 import { buatNomorSertifikat } from '../../lib/hitung'
 import { rupiah, hariIniISO } from '../../lib/format'
-import { TIPE_KGEN } from '../../config/kgen'
 
 export default function PengaturanPage() {
   const { settings, setSettings, notify } = useOutletContext()
@@ -51,7 +50,7 @@ export default function PengaturanPage() {
       <div className="page-head">
         <div>
           <h1>Pengaturan</h1>
-          <p className="muted">Biaya, rekening, format nomor, dan pemetaan tipe. Soal & kolom form diatur di menu Edit Form.</p>
+          <p className="muted">Biaya, rekening, kontak admin, dan format nomor sertifikat.</p>
         </div>
       </div>
 
@@ -95,17 +94,7 @@ export default function PengaturanPage() {
           </p>
           <p className="note">Perubahan format hanya berlaku untuk peserta baru. Nomor yang sudah terbit tidak berubah.</p>
 
-          <h3 className="mt-lg">Pemetaan angka tanggal lahir → tipe K-Gen</h3>
-          <div className="peta">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-              <label key={n} className="peta-item">
-                <span className="peta-n">{n}</span>
-                <select className="input" value={f.peta[n]} onChange={(e) => set(`peta.${n}`, e.target.value)}>
-                  {Object.entries(TIPE_KGEN).map(([k, v]) => <option key={k} value={k}>{k} · {v}</option>)}
-                </select>
-              </label>
-            ))}
-          </div>
+          <p className="note mt">Pemetaan angka → tipe K-Gen dan kunci jawaban ada di menu <b>Kunci & Rumus</b>.</p>
         </section>
       </div>
 

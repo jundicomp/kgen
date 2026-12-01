@@ -2,13 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { getSesi, getSettings, logout } from '../../services/api'
 import { Toast } from '../../components/Modal'
-import { IconDashboard, IconUsers, IconForm, IconSettings, IconExternal, IconLogout, IconMenu, IconX } from '../../components/Icons'
+import { IconDashboard, IconUsers, IconForm, IconSettings, IconExternal, IconLogout, IconMenu, IconX, IconKey } from '../../components/Icons'
 
 const KEY_CIUT = 'kgen.sidebarCiut'
 const MENU = [
   { to: '/admin', end: true, label: 'Dashboard', Icon: IconDashboard },
   { to: '/admin/peserta', label: 'Data Peserta', Icon: IconUsers },
   { to: '/admin/form', label: 'Edit Form', Icon: IconForm },
+  { to: '/admin/rumus', label: 'Kunci & Rumus', Icon: IconKey },
   { to: '/admin/pengaturan', label: 'Pengaturan', Icon: IconSettings },
 ]
 

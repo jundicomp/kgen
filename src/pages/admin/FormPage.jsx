@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import Modal from '../../components/Modal'
 import { saveSettings } from '../../services/api'
-import { GAYA_BELAJAR, URUTAN_BIODATA, URUTAN_KONTAK, DEFAULT_FIELDS, DEFAULT_SOAL } from '../../config/kgen'
+import { URUTAN_BIODATA, URUTAN_KONTAK, DEFAULT_FIELDS, DEFAULT_SOAL } from '../../config/kgen'
 import { IconUp, IconDown, IconTrash, IconPlus } from '../../components/Icons'
 
 const MAX_OPSI = 4
@@ -86,7 +86,7 @@ export default function FormPage() {
       <div className="page-head">
         <div>
           <h1>Edit form</h1>
-          <p className="muted">Atur kolom pendaftaran, pertanyaan tes, kunci jawaban, dan mana yang wajib diisi (bertanda <i className="req">*</i>).</p>
+          <p className="muted">Atur kolom pendaftaran, pertanyaan tes, dan mana yang wajib diisi (bertanda <i className="req">*</i>).</p>
         </div>
       </div>
 
@@ -109,7 +109,7 @@ export default function FormPage() {
       <section className="card">
         <h3>Soal tes gaya belajar ({soal.length})</h3>
         <div className="page-head" style={{ marginBottom: 0, alignItems: 'center' }}>
-          <p className="note" style={{ margin: 0 }}>Setiap opsi jawaban diberi kunci: Visual, Auditori, atau Kinestetik.</p>
+          <p className="note" style={{ margin: 0 }}>Ubah teks soal dan opsi di sini. Kunci jawaban (V/A/K) diatur di menu Kunci & Rumus.</p>
           <button type="button" className="btn ghost sm" onClick={() => setResetForm(true)}>Kembalikan soal bawaan</button>
         </div>
         <div className="warn">Mengubah soal atau kunci juga mengubah hasil gaya belajar peserta lama saat dihitung ulang. Sebaiknya atur soal sebelum tes dibuka.</div>
@@ -134,9 +134,6 @@ export default function FormPage() {
                 <div key={o} className="opsi-row">
                   <span className="opsi-key">{'abcd'[o]}</span>
                   <input className={`input sm ${!t.trim() ? 'kosong' : ''}`} placeholder={`Opsi ${'abcd'[o]}`} value={t} onChange={(e) => updSoal(i, (x) => { x.a[o] = e.target.value; return x })} aria-label={`Soal ${i + 1} opsi ${'abcd'[o]}`} />
-                  <select className="input sm kunci-sel" value={s.kunci[o]} onChange={(e) => updSoal(i, (x) => { x.kunci[o] = e.target.value; return x })} aria-label={`Kunci soal ${i + 1} opsi ${'abcd'[o]}`}>
-                    {Object.entries(GAYA_BELAJAR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                  </select>
                   <button type="button" className="icon-btn" disabled={s.a.length <= MIN_OPSI} onClick={() => updSoal(i, (x) => { x.a.splice(o, 1); x.kunci.splice(o, 1); return x })} aria-label={`Hapus opsi ${'abcd'[o]}`}><IconTrash size={16} /></button>
                 </div>
               ))}

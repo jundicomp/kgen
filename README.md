@@ -26,7 +26,8 @@ npm run preview  # coba hasil build di http://localhost:4173
 - [x] Cek Sertifikat — versi awal (cek status)
 - [ ] Tampilan sertifikat + unduh PDF
 - [x] Halaman admin: login (demo), dashboard + infografis, data peserta (CRUD + ekspor CSV), pengaturan
-- [x] Edit Form (admin): ubah label kolom, tampil/sembunyi, wajib isi (*), edit/tambah/hapus/urutkan soal & kunci jawaban
+- [x] Edit Form (admin): ubah label kolom, tampil/sembunyi, wajib isi (*), edit/tambah/hapus/urutkan soal
+- [x] Kunci & Rumus (admin): pemetaan angka 1–9 → tipe K-Gen (tanpa dobel), kunci jawaban V/A/K, simulator hitungan
 - [ ] Backend / database asli
 
 ## Login admin (demo)
@@ -45,13 +46,13 @@ src/
   components/           Layout (header/footer), komponen form, stepper
   pages/daftar/         Halaman Daftar Tes (DaftarPage, Steps, DaftarSelesai)
   pages/CekPage.jsx     Halaman Cek Sertifikat
-  pages/admin/          Login, AdminLayout (sidebar), Dashboard, Peserta (+Form, Detail), Pengaturan
+  pages/admin/          Login, AdminLayout (sidebar), Dashboard, Peserta (+Form, Detail), Edit Form, Kunci & Rumus, Pengaturan
   services/contoh.js    Generator data contoh untuk mencoba admin
   index.css             Tema hijau–putih
 ```
 
 ## Catatan penting
 
-- **Data masih dummy.** Pemetaan angka 1–9 → tipe K-Gen (Admin › Pengaturan) dan soal/kunci jawaban (Admin › Edit Form) perlu disesuaikan dengan aturan asli. Nilai bawaannya ada di `src/config/kgen.js`.
+- **Data masih dummy.** Pemetaan angka 1–9 → tipe K-Gen dan kunci jawaban (Admin › Kunci & Rumus), serta teks soal (Admin › Edit Form) perlu disesuaikan dengan aturan asli. Nilai bawaannya ada di `src/config/kgen.js`.
 - **Penyimpanan sementara.** Data pendaftaran disimpan di `localStorage` browser, jadi hanya terlihat di browser yang sama. Untuk produksi, ganti fungsi di `src/services/api.js` agar terhubung ke backend (mis. Google Apps Script + Google Sheet, Supabase, atau API PHP/MySQL).
 - **Hosting.** Karena memakai React Router (BrowserRouter), server perlu mengarahkan semua alamat ke `index.html` (di Netlify/Vercel ini otomatis lewat pengaturan rewrite; di Apache pakai `.htaccess`).
