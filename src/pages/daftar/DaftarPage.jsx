@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Stepper } from '../../components/Form'
-import { SOAL } from '../../config/kgen'
+import { URUTAN_BIODATA, URUTAN_KONTAK } from '../../config/kgen'
 import { getSettings, daftarPeserta } from '../../services/api'
 import { rupiah } from '../../lib/format'
 import { validasiBiodata, validasiKontak, validasiTes, validasiBayar, normalisasiWA } from '../../lib/validasi'
@@ -18,47 +19,66 @@ const muatDraft = () => {
     return null
   }
 }
+const terisi = (v) => v != null && String(v).trim() !== '' && v !== false
 
 export default function DaftarPage() {
   const [draft] = useState(muatDraft)
   const [settings, setSettings] = useState(null)
+  const [mulai, setMulai] = useState(!!draft)
   const [step, setStep] = useState(draft?.step ?? 0)
   const [data, setData] = useState(draft?.data ?? KOSONG)
-  const [jawaban, setJawabanArr] = useState(draft?.jawaban ?? Array(SOAL.length).fill(null))
+  const [jawaban, setJawabanArr] = useState(draft?.jawaban ?? [])
   const [err, setErr] = useState({})
   const [kirim, setKirim] = useState(false)
   const [hasil, setHasil] = useState(null)
-  const formRef = useRef(null)
+  const topRef = useRef(null)
 
   useEffect(() => {
     getSettings().then(setSettings)
   }, [])
 
+  const soal = useMemo(() => settings?.soal ?? [], [settings])
+  const fields = useMemo(() => settings?.fields ?? {}, [settings])
+
   // simpan draft agar isian tidak hilang saat halaman di-refresh
   useEffect(() => {
-    if (hasil) return
+    if (hasil || !mulai) return
     try {
       sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ step, data: { ...data, buktiNama: '' }, jawaban }))
     } catch {
       /* abaikan */
     }
-  }, [step, data, jawaban, hasil])
+  }, [step, data, jawaban, hasil, mulai])
+
+  // persentase pengisian: hanya menghitung isian wajib (+ metode bayar)
+  const persen = useMemo(() => {
+    if (!settings) return 0
+    const wajib = [...URUTAN_BIODATA, ...URUTAN_KONTAK].filter((k) => fields[k]?.tampil !== false && fields[k]?.wajib)
+    const soalWajib = soal.map((s, i) => i).filter((i) => soal[i].wajib !== false)
+    const total = wajib.length + soalWajib.length + 1
+    const isi = wajib.filter((k) => terisi(data[k])).length + soalWajib.filter((i) => jawaban[i] != null).length + (data.metode ? 1 : 0)
+    return Math.round((isi / total) * 100)
+  }, [settings, fields, soal, data, jawaban])
 
   const set = (k, v) => {
     setData((d) => ({ ...d, [k]: v }))
     setErr((e) => ({ ...e, [k]: undefined }))
   }
   const setJawaban = (i, v) => {
-    setJawabanArr((j) => j.map((x, k) => (k === i ? v : x)))
+    setJawabanArr((j) => {
+      const n = [...j]
+      n[i] = v
+      return n
+    })
     setErr((e) => ({ ...e, [`s${i}`]: undefined }))
   }
 
-  const keAtas = () => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const keAtas = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
   const validasi = () => {
-    if (step === 0) return validasiBiodata(data)
-    if (step === 1) return validasiKontak(data)
-    if (step === 2) return validasiTes(jawaban)
+    if (step === 0) return validasiBiodata(data, fields)
+    if (step === 1) return validasiKontak(data, fields)
+    if (step === 2) return validasiTes(jawaban, soal)
     const e = validasiBayar(data)
     if (!data.setuju) e.setuju = 'Centang pernyataan ini untuk melanjutkan.'
     return e
@@ -68,7 +88,8 @@ export default function DaftarPage() {
     const e = validasi()
     if (Object.keys(e).length) {
       setErr(e)
-      if (step === 2 && e._first != null) document.getElementById(`soal-${e._first}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      const target = step === 2 && e._first != null ? document.getElementById(`soal-${e._first}`) : document.querySelector('.has-error')
+      target?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
     }
     if (step < 3) {
@@ -78,7 +99,8 @@ export default function DaftarPage() {
     }
     setKirim(true)
     try {
-      const p = await daftarPeserta({ ...data, wa: normalisasiWA(data.wa), nama: data.nama.trim(), jawaban })
+      const wa = data.wa ? normalisasiWA(data.wa) : ''
+      const p = await daftarPeserta({ ...data, wa, nama: data.nama.trim(), jawaban: soal.map((_, i) => jawaban[i] ?? null) })
       sessionStorage.removeItem(DRAFT_KEY)
       setHasil(p)
       keAtas()
@@ -92,58 +114,89 @@ export default function DaftarPage() {
   const ulang = () => {
     setHasil(null)
     setData(KOSONG)
-    setJawabanArr(Array(SOAL.length).fill(null))
+    setJawabanArr([])
     setStep(0)
     setErr({})
+    setMulai(false)
   }
 
-  return (
-    <div className="hero">
-      <section className="intro">
+  /* ---------- Halaman pembuka ---------- */
+  if (!mulai) {
+    return (
+      <div className="landing">
         <h1>Kenali kecerdasan genetika dan gaya belajar Anda</h1>
-        <p className="muted">
-          Isi biodata, jawab 15 pertanyaan gaya belajar, lalu selesaikan pembayaran. Sertifikat hasil tes terbit otomatis setelah pembayaran diverifikasi admin.
+        <p className="muted lead">
+          Isi biodata, jawab {soal.length || 15} pertanyaan gaya belajar, lalu selesaikan pembayaran. Sertifikat hasil tes terbit otomatis setelah pembayaran diverifikasi admin.
         </p>
-        <div className="card price-card">
+        <div className="card landing-card">
           {settings?.tampilkanHarga && (
-            <>
+            <div className="landing-price">
               <span className="muted small">Biaya tes</span>
               <div className="price">{rupiah(settings.harga)}</div>
-            </>
-          )}
-          {settings && !settings.tampilkanHarga && <h3>Alur tes</h3>}
-          <ol className="alur">
-            <li>Isi form & tes (± 10 menit)</li>
-            <li>Bayar via transfer atau di lokasi</li>
-            <li>Admin memverifikasi pembayaran</li>
-            <li>Sertifikat PDF terbit, bisa dicek kapan saja</li>
-          </ol>
-        </div>
-      </section>
-
-      <section ref={formRef} className="form-wrap">
-        {hasil ? (
-          <DaftarSelesai peserta={hasil} settings={settings} onBaru={ulang} />
-        ) : (
-          <form className="card" onSubmit={(e) => { e.preventDefault(); lanjut() }} noValidate>
-            <Stepper steps={LANGKAH} current={step} />
-            <h2>{LANGKAH[step]}</h2>
-            {step === 0 && <StepBiodata data={data} set={set} err={err} />}
-            {step === 1 && <StepKontak data={data} set={set} err={err} />}
-            {step === 2 && <StepTes jawaban={jawaban} setJawaban={setJawaban} err={err} />}
-            {step === 3 && settings && <StepBayar data={data} set={set} err={err} settings={settings} />}
-            {err._global && <div className="error">{err._global}</div>}
-            <div className="actions">
-              {step > 0 ? (
-                <button type="button" className="btn ghost" onClick={() => { setStep(step - 1); setErr({}); keAtas() }}>Kembali</button>
-              ) : <span />}
-              <button type="submit" className={`btn ${step === 3 ? 'accent' : ''}`} disabled={kirim}>
-                {kirim ? 'Mengirim…' : step === 3 ? 'Kirim pendaftaran' : 'Lanjut'}
-              </button>
             </div>
-          </form>
+          )}
+          <ol className="alur">
+            <li><b>Isi form & tes</b><span>± 10 menit</span></li>
+            <li><b>Bayar</b><span>Transfer atau di lokasi</span></li>
+            <li><b>Verifikasi admin</b><span>Pembayaran dicek</span></li>
+            <li><b>Sertifikat terbit</b><span>Bisa dicek kapan saja</span></li>
+          </ol>
+          <button type="button" className="btn big full" onClick={() => { setMulai(true); keAtas() }} disabled={!settings}>
+            Mulai daftar
+          </button>
+          <p className="note center-text">Sudah pernah mendaftar? <Link to="/cek">Cek status sertifikat</Link></p>
+        </div>
+      </div>
+    )
+  }
+
+  /* ---------- Selesai ---------- */
+  if (hasil) {
+    return (
+      <div className="form-col">
+        <DaftarSelesai peserta={hasil} settings={settings} onBaru={ulang} />
+      </div>
+    )
+  }
+
+  /* ---------- Form ---------- */
+  const terjawab = jawaban.filter((j) => j != null).length
+  return (
+    <div className="form-col" ref={topRef}>
+      <form className="card form-card" onSubmit={(e) => { e.preventDefault(); lanjut() }} noValidate>
+        <div className="form-sticky">
+          <div className="form-sticky-row">
+            <span className="small muted">Langkah {step + 1} dari 4 · <b className="ink">{LANGKAH[step]}</b></span>
+            <span className="persen" aria-label={`Terisi ${persen} persen`}>{persen}%</span>
+          </div>
+          <div className="progress-bar" role="progressbar" aria-valuenow={persen} aria-valuemin={0} aria-valuemax={100}>
+            <div style={{ width: `${persen}%` }} />
+          </div>
+          <Stepper steps={LANGKAH} current={step} />
+          {step === 2 && <div className="small muted">Terjawab {terjawab} dari {soal.length} soal</div>}
+        </div>
+
+        <h2>{LANGKAH[step]}</h2>
+        {!settings ? (
+          <p className="muted">Memuat…</p>
+        ) : (
+          <>
+            {step === 0 && <StepBiodata data={data} set={set} err={err} fields={fields} />}
+            {step === 1 && <StepKontak data={data} set={set} err={err} fields={fields} />}
+            {step === 2 && <StepTes jawaban={jawaban} setJawaban={setJawaban} err={err} soal={soal} showProgress={false} />}
+            {step === 3 && <StepBayar data={data} set={set} err={err} settings={settings} />}
+          </>
         )}
-      </section>
+        {err._global && <div className="error">{err._global}</div>}
+        <div className="actions">
+          <button type="button" className="btn ghost" onClick={() => { if (step === 0) setMulai(false); else setStep(step - 1); setErr({}); keAtas() }}>
+            {step === 0 ? 'Batal' : 'Kembali'}
+          </button>
+          <button type="submit" className={`btn ${step === 3 ? 'accent' : ''}`} disabled={kirim || !settings}>
+            {kirim ? 'Mengirim…' : step === 3 ? 'Kirim pendaftaran' : 'Lanjut'}
+          </button>
+        </div>
+      </form>
     </div>
   )
 }

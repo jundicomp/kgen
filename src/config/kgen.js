@@ -29,7 +29,8 @@ export const JENIS_KELAMIN = ['Laki-laki', 'Perempuan']
 export const GOLONGAN_DARAH = ['A', 'B', 'AB', 'O']
 export const METODE_BAYAR = ['Transfer', 'Bayar di lokasi']
 
-// 15 soal gaya belajar (sesuai Google Form "Form Test KGen & Gaya Belajar")
+// 15 soal gaya belajar bawaan (sesuai Google Form "Form Test KGen & Gaya Belajar").
+// Soal yang dipakai aplikasi diambil dari settings.soal (bisa diubah di Admin > Edit Form).
 export const SOAL = [
   { q: 'Kalau ada orang yang meminta petunjuk jalan, biasanya saya akan', a: ['Menggambar peta jalan pada sebuah kertas', 'Memberitahu secara lisan (melalui ucapan)', 'Mencoba memberitahu dengan isyarat tangan atau langsung mengantar'] },
   { q: 'Saya paling suka permainan', a: ['Kata bergambar', 'Acak kata', 'Pantomim'] },
@@ -48,6 +49,30 @@ export const SOAL = [
   { q: 'Saat membaca sesuatu saya biasanya', a: ['Menyukai bacaan yang bercerita tentang detail peristiwa', 'Menyukai bacaan yang memiliki banyak percakapan antar tokoh', 'Menyukai bacaan yang melibatkan aksi dari tokohnya'] },
 ]
 
+// Kolom form pendaftaran. `kunci: true` = selalu tampil & wajib (dibutuhkan sistem).
+export const DEFAULT_FIELDS = {
+  nama: { label: 'Nama lengkap', wajib: true, tampil: true, kunci: true },
+  agama: { label: 'Agama', wajib: true, tampil: true },
+  jk: { label: 'Jenis kelamin', wajib: true, tampil: true },
+  tempatLahir: { label: 'Tempat lahir', wajib: true, tampil: true },
+  tglLahir: { label: 'Tanggal lahir', wajib: true, tampil: true, kunci: true },
+  golDarah: { label: 'Golongan darah', wajib: false, tampil: true },
+  alamat: { label: 'Alamat', wajib: true, tampil: true },
+  email: { label: 'Email', wajib: true, tampil: true },
+  wa: { label: 'No. telepon / WA', wajib: true, tampil: true },
+}
+export const URUTAN_BIODATA = ['nama', 'agama', 'jk', 'tempatLahir', 'tglLahir', 'golDarah']
+export const URUTAN_KONTAK = ['alamat', 'email', 'wa']
+
+// Soal bawaan lengkap dengan kunci jawaban (V/A/K per opsi) dan status wajib.
+export const DEFAULT_SOAL = SOAL.map((s, i) => ({
+  id: `s${i + 1}`,
+  q: s.q,
+  a: [...s.a],
+  kunci: i === 3 ? ['A', 'V', 'K'] : ['V', 'A', 'K'],
+  wajib: true,
+}))
+
 // Pengaturan default (DUMMY)
 export const DEFAULT_SETTINGS = {
   harga: 350000,
@@ -56,8 +81,8 @@ export const DEFAULT_SETTINGS = {
   nomor: { prefix: 'SA', kode: '2424', cabang: 'BDG' },
   // angka hasil tanggal lahir (1–9) → kode tipe K-Gen
   peta: { 1: 'Ti', 2: 'Te', 3: 'Ai', 4: 'Ae', 5: 'A', 6: 'Li', 7: 'Le', 8: 'Ki', 9: 'Ke' },
-  // kunci jawaban per soal: [opsi a, opsi b, opsi c]
-  kunci: SOAL.map((_, i) => (i === 3 ? ['A', 'V', 'K'] : ['V', 'A', 'K'])),
+  fields: DEFAULT_FIELDS,
+  soal: DEFAULT_SOAL,
 }
 
 // Akun admin DEMO — hanya untuk pengembangan (login masih simulasi di browser).

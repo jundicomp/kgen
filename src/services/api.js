@@ -38,13 +38,21 @@ const simpanSemua = (arr) => tulis(KEY_PESERTA, arr)
 export async function getSettings() {
   await jeda(80)
   const s = baca(KEY_SETTINGS, {})
+  // migrasi dari versi lama yang menyimpan kunci jawaban terpisah
+  let soal = s.soal
+  if (!soal && s.kunci) soal = DEFAULT_SETTINGS.soal.map((q, i) => ({ ...q, kunci: s.kunci[i] || q.kunci }))
+  const fields = {}
+  for (const k of Object.keys(DEFAULT_SETTINGS.fields)) fields[k] = { ...DEFAULT_SETTINGS.fields[k], ...(s.fields?.[k] || {}), kunci: DEFAULT_SETTINGS.fields[k].kunci }
+  const rest = { ...s }
+  delete rest.kunci
   return {
     ...DEFAULT_SETTINGS,
-    ...s,
+    ...rest,
     rekening: { ...DEFAULT_SETTINGS.rekening, ...s.rekening },
     nomor: { ...DEFAULT_SETTINGS.nomor, ...s.nomor },
     peta: { ...DEFAULT_SETTINGS.peta, ...s.peta },
-    kunci: s.kunci || DEFAULT_SETTINGS.kunci,
+    fields,
+    soal: soal || DEFAULT_SETTINGS.soal,
   }
 }
 

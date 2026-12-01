@@ -149,7 +149,7 @@ export default function PesertaPage() {
         </div>
       </div>
 
-      {modal?.jenis === 'form' && <PesertaForm peserta={modal.peserta} onClose={() => setModal(null)} onSave={simpan} />}
+      {modal?.jenis === 'form' && <PesertaForm peserta={modal.peserta} settings={settings} onClose={() => setModal(null)} onSave={simpan} />}
       {modal?.jenis === 'detail' && (
         <PesertaDetail peserta={modal.peserta} settings={settings} onClose={() => setModal(null)} onEdit={() => setModal({ jenis: 'form', peserta: modal.peserta })} />
       )}

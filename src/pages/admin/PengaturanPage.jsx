@@ -5,7 +5,7 @@ import { TextInput } from '../../components/Form'
 import { saveSettings, resetSettings, isiDataContoh, hapusSemuaData } from '../../services/api'
 import { buatNomorSertifikat } from '../../lib/hitung'
 import { rupiah, hariIniISO } from '../../lib/format'
-import { TIPE_KGEN, GAYA_BELAJAR, SOAL } from '../../config/kgen'
+import { TIPE_KGEN } from '../../config/kgen'
 
 export default function PengaturanPage() {
   const { settings, setSettings, notify } = useOutletContext()
@@ -23,9 +23,6 @@ export default function PengaturanPage() {
       o[keys.at(-1)] = v
       return n
     })
-  const setKunci = (i, o, v) => setF((old) => ({ ...old, kunci: old.kunci.map((r, ri) => (ri === i ? r.map((x, oi) => (oi === o ? v : x)) : r)) }))
-
-  const kunciBermasalah = f.kunci.map((r, i) => (new Set(r).size < 3 ? i + 1 : null)).filter(Boolean)
 
   const simpanSemua = async () => {
     setSimpan(true)
@@ -54,7 +51,7 @@ export default function PengaturanPage() {
       <div className="page-head">
         <div>
           <h1>Pengaturan</h1>
-          <p className="muted">Perubahan berlaku untuk halaman depan dan perhitungan hasil tes.</p>
+          <p className="muted">Biaya, rekening, format nomor, dan pemetaan tipe. Soal & kolom form diatur di menu Edit Form.</p>
         </div>
       </div>
 
@@ -111,27 +108,6 @@ export default function PengaturanPage() {
       </div>
 
       <section className="card mt">
-        <h3>Kunci jawaban gaya belajar</h3>
-        <p className="note">Tentukan setiap opsi a/b/c masuk ke Visual (V), Auditori (A), atau Kinestetik (K).</p>
-        {kunciBermasalah.length > 0 && <div className="warn">Soal {kunciBermasalah.join(', ')} punya kategori ganda. Periksa kembali jika itu tidak disengaja.</div>}
-        <div className="kunci">
-          {SOAL.map((s, i) => (
-            <div key={i} className="kunci-row">
-              <div className="kunci-q"><b>{i + 1}.</b> {s.q}</div>
-              {[0, 1, 2].map((o) => (
-                <label key={o} className="kunci-opt" title={s.a[o]}>
-                  <span className="small muted">{'abc'[o]}. {s.a[o]}</span>
-                  <select className="input sm" value={f.kunci[i][o]} onChange={(e) => setKunci(i, o, e.target.value)}>
-                    {Object.entries(GAYA_BELAJAR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                  </select>
-                </label>
-              ))}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="card mt">
         <h3>Data & pemeliharaan</h3>
         <p className="note">Khusus masa pengembangan (data masih tersimpan di browser ini).</p>
         <div className="actions start">
@@ -160,7 +136,7 @@ export default function PengaturanPage() {
             </>
           }
         >
-          <p>{konfirmasi === 'reset' ? 'Harga, rekening, format nomor, pemetaan, dan kunci jawaban kembali ke nilai awal.' : 'Seluruh data peserta di browser ini akan dihapus permanen dan tidak bisa dikembalikan.'}</p>
+          <p>{konfirmasi === 'reset' ? 'Harga, rekening, format nomor, pemetaan, soal, kunci jawaban, dan kolom form kembali ke nilai awal.' : 'Seluruh data peserta di browser ini akan dihapus permanen dan tidak bisa dikembalikan.'}</p>
         </Modal>
       )}
     </>

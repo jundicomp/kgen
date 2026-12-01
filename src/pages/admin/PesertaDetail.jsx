@@ -38,7 +38,7 @@ export default function PesertaDetail({ peserta: p, settings, onClose, onEdit })
             {['V', 'A', 'K'].map((k) => (
               <div key={k} className="bl-row">
                 <span className="bl-label">{GAYA_BELAJAR[k]}{h.gaya.dominan === k ? ' ★' : ''}</span>
-                <div className="bl-track"><div style={{ width: `${(h.gaya.skor[k] / 15) * 100}%`, background: '#1b7a43' }} /></div>
+                <div className="bl-track"><div style={{ width: `${(h.gaya.skor[k] / Math.max(1, h.gaya.total)) * 100}%`, background: '#1b7a43' }} /></div>
                 <span className="bl-n">{h.gaya.skor[k]}</span>
               </div>
             ))}

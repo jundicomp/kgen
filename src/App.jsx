@@ -7,6 +7,7 @@ import AdminLayout from './pages/admin/AdminLayout'
 import DashboardPage from './pages/admin/DashboardPage'
 import PesertaPage from './pages/admin/PesertaPage'
 import PengaturanPage from './pages/admin/PengaturanPage'
+import FormPage from './pages/admin/FormPage'
 
 function NotFound() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
       <Route path="admin" element={<AdminLayout />}>
         <Route index element={<DashboardPage />} />
         <Route path="peserta" element={<PesertaPage />} />
+        <Route path="form" element={<FormPage />} />
         <Route path="pengaturan" element={<PengaturanPage />} />
       </Route>
     </Routes>

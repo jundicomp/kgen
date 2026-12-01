@@ -2,17 +2,18 @@ import { useState } from 'react'
 import Modal from '../../components/Modal'
 import { Select } from '../../components/Form'
 import { StepBiodata, StepKontak, StepTes } from '../daftar/Steps'
-import { SOAL, STATUS_BAYAR, METODE_BAYAR } from '../../config/kgen'
+import { STATUS_BAYAR, METODE_BAYAR } from '../../config/kgen'
 import { validasiBiodata, validasiKontak, validasiTes, normalisasiWA } from '../../lib/validasi'
 
 const KOSONG = { nama: '', agama: '', jk: '', tempatLahir: '', tglLahir: '', golDarah: '', alamat: '', email: '', wa: '', metode: 'Bayar di lokasi', status: 'lunas' }
 const LABEL_STATUS = Object.fromEntries(Object.entries(STATUS_BAYAR).map(([k, v]) => [v, k]))
 
 // Form tambah / edit peserta oleh admin (dipakai ulang komponen dari halaman Daftar)
-export default function PesertaForm({ peserta, onClose, onSave }) {
+export default function PesertaForm({ peserta, settings, onClose, onSave }) {
+  const { soal, fields } = settings
   const baru = !peserta
   const [data, setData] = useState(peserta ? { ...peserta } : KOSONG)
-  const [jawaban, setJawabanArr] = useState(peserta?.jawaban ?? Array(SOAL.length).fill(null))
+  const [jawaban, setJawabanArr] = useState(peserta?.jawaban ?? [])
   const [err, setErr] = useState({})
   const [tab, setTab] = useState('data')
   const [simpan, setSimpan] = useState(false)
@@ -22,13 +23,17 @@ export default function PesertaForm({ peserta, onClose, onSave }) {
     setErr((e) => ({ ...e, [k]: undefined }))
   }
   const setJawaban = (i, v) => {
-    setJawabanArr((j) => j.map((x, k) => (k === i ? v : x)))
+    setJawabanArr((j) => {
+      const n = [...j]
+      n[i] = v
+      return n
+    })
     setErr((e) => ({ ...e, [`s${i}`]: undefined }))
   }
 
   const kirim = async () => {
-    const e1 = { ...validasiBiodata(data), ...validasiKontak(data) }
-    const e2 = validasiTes(jawaban)
+    const e1 = { ...validasiBiodata(data, fields), ...validasiKontak(data, fields) }
+    const e2 = validasiTes(jawaban, soal)
     if (Object.keys(e1).length) {
       setErr(e1)
       setTab('data')
@@ -41,7 +46,7 @@ export default function PesertaForm({ peserta, onClose, onSave }) {
       return
     }
     setSimpan(true)
-    await onSave({ ...data, nama: data.nama.trim(), wa: normalisasiWA(data.wa), jawaban })
+    await onSave({ ...data, nama: data.nama.trim(), wa: data.wa ? normalisasiWA(data.wa) : '', jawaban: soal.map((_, i) => jawaban[i] ?? null) })
     setSimpan(false)
   }
 
@@ -63,16 +68,16 @@ export default function PesertaForm({ peserta, onClose, onSave }) {
       {baru && <p className="muted small">Untuk peserta yang tes langsung di lokasi. Nomor sertifikat dibuat otomatis.</p>}
       <div className="tabs">
         <button type="button" className={tab === 'data' ? 'on' : ''} onClick={() => setTab('data')}>Biodata & kontak</button>
-        <button type="button" className={tab === 'tes' ? 'on' : ''} onClick={() => setTab('tes')}>Jawaban tes ({terjawab}/{SOAL.length})</button>
+        <button type="button" className={tab === 'tes' ? 'on' : ''} onClick={() => setTab('tes')}>Jawaban tes ({terjawab}/{soal.length})</button>
         <button type="button" className={tab === 'bayar' ? 'on' : ''} onClick={() => setTab('bayar')}>Pembayaran</button>
       </div>
       {tab === 'data' && (
         <>
-          <StepBiodata data={data} set={set} err={err} />
-          <StepKontak data={data} set={set} err={err} />
+          <StepBiodata data={data} set={set} err={err} fields={fields} />
+          <StepKontak data={data} set={set} err={err} fields={fields} />
         </>
       )}
-      {tab === 'tes' && <StepTes jawaban={jawaban} setJawaban={setJawaban} err={err} />}
+      {tab === 'tes' && <StepTes jawaban={jawaban} setJawaban={setJawaban} err={err} soal={soal} />}
       {tab === 'bayar' && (
         <div className="row">
           <Select id="status" label="Status bayar" value={STATUS_BAYAR[data.status]} onChange={(v) => set('status', LABEL_STATUS[v] || 'belum')} options={Object.values(STATUS_BAYAR)} placeholder="Pilih status" />

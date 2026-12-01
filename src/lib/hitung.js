@@ -25,23 +25,26 @@ export function tipeDariAngka(angka, peta) {
 }
 
 /**
- * Hitung skor gaya belajar dari jawaban (array index 0/1/2 per soal).
+ * Hitung skor gaya belajar dari jawaban (array index opsi per soal).
+ * soal = settings.soal → tiap soal punya `kunci` (V/A/K per opsi).
  * Jika seri, urutan prioritas V → A → K.
  */
-export function hitungGayaBelajar(jawaban, kunci) {
+export function hitungGayaBelajar(jawaban = [], soal = []) {
   const skor = { V: 0, A: 0, K: 0 }
-  jawaban.forEach((pilihan, i) => {
-    if (pilihan != null) skor[kunci[i][pilihan]]++
+  soal.forEach((s, i) => {
+    const pilihan = jawaban[i]
+    const kat = pilihan == null ? null : s.kunci?.[pilihan]
+    if (kat && skor[kat] != null) skor[kat]++
   })
   const dominan = ['V', 'A', 'K'].reduce((best, k) => (skor[k] > skor[best] ? k : best), 'V')
-  return { skor, dominan }
+  return { skor, dominan, total: soal.length }
 }
 
 /** Ringkasan hasil lengkap satu peserta */
 export function hitungHasil(peserta, settings) {
   const lahir = hitungAngkaLahir(peserta.tglLahir)
   const tipe = tipeDariAngka(lahir.angka, settings.peta)
-  const gaya = hitungGayaBelajar(peserta.jawaban, settings.kunci)
+  const gaya = hitungGayaBelajar(peserta.jawaban, settings.soal)
   return { lahir, tipe, gaya }
 }
 

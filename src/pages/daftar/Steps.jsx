@@ -1,59 +1,74 @@
 import { TextInput, Select, RadioGroup, Field } from '../../components/Form'
-import { AGAMA, JENIS_KELAMIN, GOLONGAN_DARAH, METODE_BAYAR, SOAL } from '../../config/kgen'
+import { AGAMA, JENIS_KELAMIN, GOLONGAN_DARAH, METODE_BAYAR } from '../../config/kgen'
 import { rupiah } from '../../lib/format'
 
-export function StepBiodata({ data, set, err }) {
+// Properti label/wajib/tampil tiap kolom diambil dari settings.fields (Admin > Edit Form)
+const prop = (fields, k) => {
+  const f = fields[k] || {}
+  return { tampil: f.tampil !== false, label: f.label, required: !!f.wajib }
+}
+
+export function StepBiodata({ data, set, err, fields }) {
+  const nama = prop(fields, 'nama'), agama = prop(fields, 'agama'), jk = prop(fields, 'jk')
+  const tempat = prop(fields, 'tempatLahir'), tgl = prop(fields, 'tglLahir'), gol = prop(fields, 'golDarah')
   return (
     <>
-      <TextInput id="nama" label="Nama lengkap" required value={data.nama} onChange={(v) => set('nama', v)} error={err.nama} autoComplete="name" />
-      <Select id="agama" label="Agama" required value={data.agama} onChange={(v) => set('agama', v)} options={AGAMA} error={err.agama} />
-      <RadioGroup name="jk" label="Jenis kelamin" required value={data.jk} onChange={(v) => set('jk', v)} options={JENIS_KELAMIN} error={err.jk} />
+      <TextInput id="nama" label={nama.label} required={nama.required} value={data.nama} onChange={(v) => set('nama', v)} error={err.nama} autoComplete="name" />
+      {agama.tampil && <Select id="agama" label={agama.label} required={agama.required} value={data.agama} onChange={(v) => set('agama', v)} options={AGAMA} error={err.agama} />}
+      {jk.tampil && <RadioGroup name="jk" label={jk.label} required={jk.required} value={data.jk} onChange={(v) => set('jk', v)} options={JENIS_KELAMIN} error={err.jk} />}
       <div className="row">
-        <TextInput id="tempatLahir" label="Tempat lahir" required value={data.tempatLahir} onChange={(v) => set('tempatLahir', v)} error={err.tempatLahir} />
-        <TextInput id="tglLahir" type="date" label="Tanggal lahir" required value={data.tglLahir} onChange={(v) => set('tglLahir', v)} error={err.tglLahir} />
+        {tempat.tampil && <TextInput id="tempatLahir" label={tempat.label} required={tempat.required} value={data.tempatLahir} onChange={(v) => set('tempatLahir', v)} error={err.tempatLahir} />}
+        <TextInput id="tglLahir" type="date" label={tgl.label} required={tgl.required} value={data.tglLahir} onChange={(v) => set('tglLahir', v)} error={err.tglLahir} />
       </div>
-      <RadioGroup
-        name="golDarah"
-        label="Golongan darah"
-        hint="(boleh dikosongkan jika belum tes)"
-        value={data.golDarah}
-        onChange={(v) => set('golDarah', data.golDarah === v ? '' : v)}
-        options={GOLONGAN_DARAH}
-      />
+      {gol.tampil && (
+        <RadioGroup
+          name="golDarah"
+          label={gol.label}
+          required={gol.required}
+          hint={gol.required ? '' : '(boleh dikosongkan jika belum tes)'}
+          value={data.golDarah}
+          onChange={(v) => set('golDarah', data.golDarah === v && !gol.required ? '' : v)}
+          options={GOLONGAN_DARAH}
+          error={err.golDarah}
+        />
+      )}
     </>
   )
 }
 
-export function StepKontak({ data, set, err }) {
+export function StepKontak({ data, set, err, fields }) {
+  const alamat = prop(fields, 'alamat'), email = prop(fields, 'email'), wa = prop(fields, 'wa')
   return (
     <>
-      <TextInput id="alamat" label="Alamat" required value={data.alamat} onChange={(v) => set('alamat', v)} error={err.alamat} autoComplete="street-address" />
+      {alamat.tampil && <TextInput id="alamat" label={alamat.label} required={alamat.required} value={data.alamat} onChange={(v) => set('alamat', v)} error={err.alamat} autoComplete="street-address" />}
       <div className="row">
-        <TextInput id="email" type="email" label="Email" required value={data.email} onChange={(v) => set('email', v)} error={err.email} autoComplete="email" />
-        <TextInput id="wa" type="tel" inputMode="tel" label="No. telepon / WA" required value={data.wa} onChange={(v) => set('wa', v)} error={err.wa} placeholder="081234567890" autoComplete="tel" />
+        {email.tampil && <TextInput id="email" type="email" label={email.label} required={email.required} value={data.email} onChange={(v) => set('email', v)} error={err.email} autoComplete="email" />}
+        {wa.tampil && <TextInput id="wa" type="tel" inputMode="tel" label={wa.label} required={wa.required} value={data.wa} onChange={(v) => set('wa', v)} error={err.wa} placeholder="081234567890" autoComplete="tel" />}
       </div>
-      <p className="note">Nomor sertifikat dan info pembayaran akan dikirim ke nomor WA ini.</p>
+      {wa.tampil && <p className="note">Nomor sertifikat dan info pembayaran akan dikirim ke nomor WA ini.</p>}
     </>
   )
 }
 
-export function StepTes({ jawaban, setJawaban, err }) {
+export function StepTes({ jawaban, setJawaban, err, soal, showProgress = true }) {
   const terjawab = jawaban.filter((j) => j != null).length
   return (
     <>
-      <div className="progress-line">
-        <span>Terjawab {terjawab} dari {SOAL.length} soal</span>
-        <div className="track"><div style={{ width: `${(terjawab / SOAL.length) * 100}%` }} /></div>
-      </div>
-      {SOAL.map((s, i) => (
-        <div key={i} id={`soal-${i}`} className={`soal ${err[`s${i}`] ? 'has-error' : ''}`}>
+      {showProgress && (
+        <div className="progress-line">
+          <span>Terjawab {terjawab} dari {soal.length} soal</span>
+        </div>
+      )}
+      {soal.map((s, i) => (
+        <div key={s.id || i} id={`soal-${i}`} className={`soal ${err[`s${i}`] ? 'has-error' : ''}`}>
           <RadioGroup
             name={`s${i}`}
             label={`${i + 1}. ${s.q}`}
+            required={s.wajib !== false}
             vertical
             value={jawaban[i] == null ? null : String(jawaban[i])}
             onChange={(v) => setJawaban(i, Number(v))}
-            options={s.a.map((t, k) => ({ value: String(k), label: `${'abc'[k]}. ${t}` }))}
+            options={s.a.map((t, k) => ({ value: String(k), label: `${'abcd'[k]}. ${t}` }))}
             error={err[`s${i}`]}
           />
         </div>

@@ -26,6 +26,7 @@ npm run preview  # coba hasil build di http://localhost:4173
 - [x] Cek Sertifikat — versi awal (cek status)
 - [ ] Tampilan sertifikat + unduh PDF
 - [x] Halaman admin: login (demo), dashboard + infografis, data peserta (CRUD + ekspor CSV), pengaturan
+- [x] Edit Form (admin): ubah label kolom, tampil/sembunyi, wajib isi (*), edit/tambah/hapus/urutkan soal & kunci jawaban
 - [ ] Backend / database asli
 
 ## Login admin (demo)
@@ -36,7 +37,7 @@ Buka `/admin` → username `admin`, kata sandi `admin123`. Login ini **masih sim
 
 ```
 src/
-  config/kgen.js        Daftar soal, tipe K-Gen, status, pengaturan default (harga, rekening, pemetaan, kunci)
+  config/kgen.js        Soal & kolom bawaan, tipe K-Gen, status, pengaturan default (harga, rekening, pemetaan)
   lib/hitung.js         Rumus: angka tanggal lahir → tipe K-Gen, skor gaya belajar, nomor sertifikat
   lib/validasi.js       Validasi isian form
   lib/format.js         Format rupiah, tanggal, link WhatsApp
@@ -51,6 +52,6 @@ src/
 
 ## Catatan penting
 
-- **Data masih dummy.** Pemetaan angka 1–9 → tipe K-Gen dan kunci jawaban gaya belajar ada di `src/config/kgen.js` dan perlu disesuaikan dengan aturan asli.
+- **Data masih dummy.** Pemetaan angka 1–9 → tipe K-Gen (Admin › Pengaturan) dan soal/kunci jawaban (Admin › Edit Form) perlu disesuaikan dengan aturan asli. Nilai bawaannya ada di `src/config/kgen.js`.
 - **Penyimpanan sementara.** Data pendaftaran disimpan di `localStorage` browser, jadi hanya terlihat di browser yang sama. Untuk produksi, ganti fungsi di `src/services/api.js` agar terhubung ke backend (mis. Google Apps Script + Google Sheet, Supabase, atau API PHP/MySQL).
 - **Hosting.** Karena memakai React Router (BrowserRouter), server perlu mengarahkan semua alamat ke `index.html` (di Netlify/Vercel ini otomatis lewat pengaturan rewrite; di Apache pakai `.htaccess`).
