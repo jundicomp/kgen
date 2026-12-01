@@ -1,0 +1,28 @@
+import { NavLink, Outlet } from 'react-router-dom'
+
+const TAHUN = new Date().getFullYear()
+
+export default function Layout() {
+  return (
+    <>
+      <header className="header">
+        <div className="header-in">
+          <NavLink to="/" className="logo">
+            K-Gen
+            <small>Kecerdasan Genetika · Asma Learning Center</small>
+          </NavLink>
+          <nav className="nav">
+            <NavLink to="/" end>Daftar Tes</NavLink>
+            <NavLink to="/cek">Cek Sertifikat</NavLink>
+          </nav>
+        </div>
+      </header>
+      <main className="main">
+        <Outlet />
+      </main>
+      <footer className="footer">
+        © {TAHUN} Asma Learning Center · Tes K-Gen (Kecerdasan Genetika)
+      </footer>
+    </>
+  )
+}
