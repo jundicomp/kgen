@@ -573,3 +573,27 @@ h1, .serif { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
 /* ===== Akun admin & mode ===== */
 .role-tag { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; background: var(--gold); color: var(--green-dark); padding: 1px 8px; border-radius: 99px; }
 .demo-tag { background: var(--gold-soft); color: var(--gold-ink); font-weight: 700; padding: 3px 10px; border-radius: 99px; font-size: 12px; }
+
+/* ===== Lampu status koneksi database ===== */
+.koneksi { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; padding: 5px 12px 5px 10px; border-radius: 99px; white-space: nowrap; }
+.k-gelap { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+.k-terang { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; }
+.k-dot { position: relative; width: 10px; height: 10px; border-radius: 50%; flex: none; background: #9aa6a1; }
+.k-online .k-dot { background: #22c55e; box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); animation: k-pulse 1.6s ease-out infinite; }
+.k-online .k-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #22c55e; animation: k-kedip 1.6s ease-in-out infinite; }
+.k-offline .k-dot { background: #ef4444; }
+.k-demo .k-dot { background: var(--gold); }
+.k-cek .k-dot { background: #9aa6a1; animation: k-kedip 1s ease-in-out infinite; }
+.k-online.k-gelap { color: #166534; border-color: #bbf7d0; background: #f0fdf4; }
+.k-offline.k-gelap { color: #991b1b; border-color: #fecaca; background: #fef2f2; }
+.k-demo.k-gelap { color: var(--gold-ink); border-color: #f1d995; background: var(--gold-soft); }
+@keyframes k-pulse { 0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); } 70% { box-shadow: 0 0 0 9px rgba(34, 197, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); } }
+@keyframes k-kedip { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.admin-top-r { display: inline-flex; align-items: center; gap: 12px; }
+.header-in .koneksi { margin-left: 4px; }
+@media (max-width: 600px) {
+  .header-in .koneksi { padding: 6px; gap: 0; }
+  .header-in .koneksi .k-teks { display: none; }
+  .sembunyi-hp { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .k-dot, .k-dot::after { animation: none !important; } }

@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import StatusKoneksi from './StatusKoneksi'
 
 const TAHUN = new Date().getFullYear()
 
@@ -18,6 +19,7 @@ export default function Layout() {
             <NavLink to="/" end>Daftar Tes</NavLink>
             <NavLink to="/cek">Cek Sertifikat</NavLink>
           </nav>
+          <StatusKoneksi varian="terang" />
         </div>
       </header>
       <main className="main">

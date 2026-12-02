@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { getSesi, getSettingsAdmin, logout, MODE_DEMO } from '../../services/api'
 import { Toast } from '../../components/Modal'
+import StatusKoneksi from '../../components/StatusKoneksi'
 import { IconDashboard, IconUsers, IconForm, IconSettings, IconExternal, IconLogout, IconMenu, IconX, IconKey, IconShield } from '../../components/Icons'
 
 const KEY_CIUT = 'kgen.sidebarCiut'
@@ -100,7 +101,10 @@ export default function AdminLayout() {
           <button type="button" className="burger" onClick={toggle} aria-label={ciut ? 'Lebarkan menu' : 'Ciutkan menu'}>
             <IconMenu size={22} />
           </button>
-          <span className="muted small">{MODE_DEMO ? <span className="demo-tag">MODE DEMO · data di browser ini</span> : 'Asma Learning Center · Tes K-Gen'}</span>
+          <span className="admin-top-r">
+            {!MODE_DEMO && <span className="muted small sembunyi-hp">Asma Learning Center · Tes K-Gen</span>}
+            <StatusKoneksi panjang />
+          </span>
         </div>
         <div className="admin-content">
           {errMuat ? <div className="box-lock">Gagal memuat data: {errMuat}</div> : settings ? <Outlet context={{ settings, setSettings, notify, sesi }} /> : <p className="muted">Memuat…</p>}

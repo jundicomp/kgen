@@ -114,6 +114,25 @@ async function panggil(action, data = {}) {
   return j.data
 }
 
+/* ===================== STATUS KONEKSI ===================== */
+
+/** 'online' | 'offline' | 'demo' — dipakai lampu status di header */
+export async function cekKoneksi() {
+  if (MODE_DEMO) return 'demo'
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'offline'
+  const ctrl = new AbortController()
+  const t = setTimeout(() => ctrl.abort(), 12000)
+  try {
+    const res = await fetch(API_URL, { method: 'GET', redirect: 'follow', signal: ctrl.signal, cache: 'no-store' })
+    const j = await res.json()
+    return j && j.ok ? 'online' : 'offline'
+  } catch {
+    return 'offline'
+  } finally {
+    clearTimeout(t)
+  }
+}
+
 /* ===================== PENGATURAN ===================== */
 
 /** Pengaturan untuk halaman publik (di mode backend: tanpa kunci jawaban & pemetaan) */
