@@ -5,7 +5,6 @@ import DateInput from '../components/DateInput'
 import HasilKartu from '../components/HasilElemen'
 import { STATUS_BAYAR } from '../config/kgen'
 import { cekSertifikat, getSettings, kirimBuktiBayar } from '../services/api'
-import { hitungHasil } from '../lib/hitung'
 import { tanggalID, rupiah, linkWA } from '../lib/format'
 
 function TombolWA({ settings, peserta, teks = 'Hubungi admin via WhatsApp' }) {
@@ -29,8 +28,13 @@ function PanelBelumBayar({ peserta, settings, onTerkirim }) {
   const upload = async () => {
     if (!file) return setErr('Pilih file bukti transfer dulu.')
     setKirim(true)
-    onTerkirim(await kirimBuktiBayar(peserta.id, file.name))
-    setKirim(false)
+    try {
+      onTerkirim(await kirimBuktiBayar(peserta.nomor, peserta.tglLahir, file))
+    } catch (ex) {
+      setErr(ex.message)
+    } finally {
+      setKirim(false)
+    }
   }
   const copy = async () => {
     try {
@@ -94,11 +98,16 @@ export default function CekPage() {
     setErr(v)
     if (Object.keys(v).length) return
     setLoading(true)
-    setHasil(await cekSertifikat(nomor, tgl))
-    setLoading(false)
+    try {
+      setHasil(await cekSertifikat(nomor, tgl))
+    } catch (ex) {
+      setErr({ nomor: ex.message })
+    } finally {
+      setLoading(false)
+    }
   }
 
-  const h = hasil && settings ? hitungHasil(hasil, settings) : null
+  const h = hasil?.hasilTes
 
   return (
     <div className="narrow">
@@ -121,7 +130,7 @@ export default function CekPage() {
         </div>
       )}
 
-      {hasil && h && (
+      {hasil && settings && (
         <div className="card mt">
           <h3>Hasil pengecekan</h3>
           <div className="summary">
@@ -133,7 +142,7 @@ export default function CekPage() {
 
           {hasil.status === 'lunas' && (
             <div className="mt">
-              <HasilKartu tipe={h.tipe} gaya={h.gaya.dominan} />
+              {h?.tipe ? <HasilKartu tipe={h.tipe} gaya={h.gaya} /> : <p className="muted">Hasil tes sedang disiapkan admin.</p>}
               <p className="note">Tampilan sertifikat & unduh PDF akan ditambahkan di tahap berikutnya.</p>
             </div>
           )}

@@ -9,6 +9,7 @@ import PesertaPage from './pages/admin/PesertaPage'
 import PengaturanPage from './pages/admin/PengaturanPage'
 import FormPage from './pages/admin/FormPage'
 import RumusPage from './pages/admin/RumusPage'
+import AkunPage from './pages/admin/AkunPage'
 
 function NotFound() {
   return (
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="form" element={<FormPage />} />
         <Route path="rumus" element={<RumusPage />} />
         <Route path="pengaturan" element={<PengaturanPage />} />
+        <Route path="akun" element={<AkunPage />} />
       </Route>
     </Routes>
   )

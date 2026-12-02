@@ -92,7 +92,8 @@ export function StepBayar({ data, set, err, settings }) {
           <p>Transfer ke rekening berikut:</p>
           <p className="rek">{rekening.bank} <b>{rekening.nomor}</b><br />a.n. {rekening.atasNama}</p>
           <Field id="bukti" label="Bukti transfer" hint="(opsional, bisa menyusul)">
-            <input id="bukti" type="file" accept="image/*,.pdf" className="input" onChange={(e) => set('buktiNama', e.target.files[0]?.name || '')} />
+            <input id="bukti" type="file" accept="image/*,.pdf" className="input" onChange={(e) => { const f = e.target.files[0] || null; set('buktiFile', f); set('buktiNama', f?.name || '') }} />
+            <span className="small muted">Gambar atau PDF, maksimal 5 MB.</span>
           </Field>
         </div>
       )}

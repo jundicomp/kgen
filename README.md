@@ -28,11 +28,13 @@ npm run preview  # coba hasil build di http://localhost:4173
 - [x] Halaman admin: login (demo), dashboard + infografis, data peserta (CRUD + ekspor CSV), pengaturan
 - [x] Edit Form (admin): ubah label kolom, tampil/sembunyi, wajib isi (*), edit/tambah/hapus/urutkan soal
 - [x] Kunci & Rumus (admin): pemetaan angka 1–9 → tipe K-Gen (tanpa dobel), kunci jawaban V/A/K, simulator hitungan
-- [ ] Backend / database asli
+- [x] Backend Google Sheet + Apps Script (`backend/Code.gs`, panduan: `backend/PANDUAN-BACKEND.md`)
+- [x] Login sungguhan (hash + token sesi) & kelola akun admin (superadmin/admin)
 
-## Login admin (demo)
+## Mode data
 
-Buka `/admin` → username `admin`, kata sandi `admin123`. Login ini **masih simulasi di browser** dan wajib diganti dengan login lewat backend sebelum dipakai sungguhan.
+- **Mode backend** — isi `VITE_API_URL` di file `.env` (lihat `.env.example`) dengan URL Web App Apps Script. Data tersimpan di Google Sheet. Cara pasang: `backend/PANDUAN-BACKEND.md`.
+- **Mode demo** — bila `VITE_API_URL` kosong. Data hanya di browser; login `admin` / `admin123`. Label *MODE DEMO* tampil di panel admin.
 
 ## Struktur folder
 
@@ -54,5 +56,5 @@ src/
 ## Catatan penting
 
 - **Data masih dummy.** Pemetaan angka 1–9 → tipe K-Gen dan kunci jawaban (Admin › Kunci & Rumus), serta teks soal (Admin › Edit Form) perlu disesuaikan dengan aturan asli. Nilai bawaannya ada di `src/config/kgen.js`.
-- **Penyimpanan sementara.** Data pendaftaran disimpan di `localStorage` browser, jadi hanya terlihat di browser yang sama. Untuk produksi, ganti fungsi di `src/services/api.js` agar terhubung ke backend (mis. Google Apps Script + Google Sheet, Supabase, atau API PHP/MySQL).
+- **Lapisan data** ada di `src/services/api.js` (otomatis memilih mode backend/demo). Backend ada di `backend/Code.gs`.
 - **Hosting.** Karena memakai React Router (BrowserRouter), server perlu mengarahkan semua alamat ke `index.html` (di Netlify/Vercel ini otomatis lewat pengaturan rewrite; di Apache pakai `.htaccess`).

@@ -73,12 +73,17 @@ export default function FormPage() {
     setErr('')
     setSimpan(true)
     const bersih = soal.map((s) => ({ ...s, q: s.q.trim(), a: s.a.map((t) => t.trim()) }))
-    const s = await saveSettings({ ...settings, fields, soal: bersih })
-    setSettings(s)
-    setSoal(structuredClone(s.soal))
-    setFields(structuredClone(s.fields))
-    setSimpan(false)
-    notify('Form disimpan — berlaku di halaman depan')
+    try {
+      const s = await saveSettings({ ...settings, fields, soal: bersih })
+      setSettings(s)
+      setSoal(structuredClone(s.soal))
+      setFields(structuredClone(s.fields))
+      notify('Form disimpan — berlaku di halaman depan')
+    } catch (e) {
+      setErr(e.message)
+    } finally {
+      setSimpan(false)
+    }
   }
 
   return (

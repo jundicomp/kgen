@@ -56,7 +56,7 @@ export default function PesertaDetail({ peserta: p, settings, onClose, onEdit })
         <div><span>No. WA</span><b>{p.wa}</b></div>
         <div><span>Email</span><b>{p.email}</b></div>
         <div><span>Alamat</span><b>{p.alamat}</b></div>
-        <div><span>Metode bayar</span><b>{p.metode}{p.buktiNama ? ` · ${p.buktiNama}` : ''}</b></div>
+        <div><span>Metode bayar</span><b>{p.metode}{p.buktiNama ? ` · ${p.buktiNama}` : ''}{p.buktiUrl && <> · <a href={p.buktiUrl} target="_blank" rel="noreferrer">Lihat bukti</a></>}</b></div>
         <div><span>Sumber input</span><b>{p.sumber}</b></div>
         {p.tglLunas && <div><span>Tanggal lunas</span><b>{tanggalID(p.tglLunas)}</b></div>}
       </div>

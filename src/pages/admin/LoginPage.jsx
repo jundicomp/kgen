@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Navigate, useNavigate, Link } from 'react-router-dom'
+import { Navigate, useNavigate, useLocation, Link } from 'react-router-dom'
 import { TextInput } from '../../components/Form'
-import { login, getSesi } from '../../services/api'
+import { login, getSesi, MODE_DEMO } from '../../services/api'
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const pesanAwal = useLocation().state?.pesan || ''
   const [u, setU] = useState('')
   const [p, setP] = useState('')
   const [err, setErr] = useState('')
@@ -34,9 +35,10 @@ export default function LoginPage() {
         <p className="muted small">Khusus pengelola Asma Learning Center.</p>
         <TextInput id="u" label="Username" value={u} onChange={(v) => { setU(v); setErr('') }} autoComplete="username" />
         <TextInput id="p" type="password" label="Kata sandi" value={p} onChange={(v) => { setP(v); setErr('') }} autoComplete="current-password" />
+        {!err && pesanAwal && <div className="warn">{pesanAwal}</div>}
         {err && <div className="error">{err}</div>}
         <button className="btn full mt" disabled={loading}>{loading ? 'Memeriksa…' : 'Masuk'}</button>
-        <p className="note">Mode demo: username <b>admin</b>, kata sandi <b>admin123</b>.</p>
+        {MODE_DEMO && <p className="note">Mode demo (data di browser ini): username <b>admin</b>, kata sandi <b>admin123</b>.</p>}
         <Link to="/" className="small">← Kembali ke halaman depan</Link>
       </form>
     </div>

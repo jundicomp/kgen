@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { getSesi, getSettings, logout } from '../../services/api'
+import { getSesi, getSettingsAdmin, logout, MODE_DEMO } from '../../services/api'
 import { Toast } from '../../components/Modal'
-import { IconDashboard, IconUsers, IconForm, IconSettings, IconExternal, IconLogout, IconMenu, IconX, IconKey } from '../../components/Icons'
+import { IconDashboard, IconUsers, IconForm, IconSettings, IconExternal, IconLogout, IconMenu, IconX, IconKey, IconShield } from '../../components/Icons'
 
 const KEY_CIUT = 'kgen.sidebarCiut'
 const MENU = [
@@ -11,6 +11,7 @@ const MENU = [
   { to: '/admin/form', label: 'Edit Form', Icon: IconForm },
   { to: '/admin/rumus', label: 'Kunci & Rumus', Icon: IconKey },
   { to: '/admin/pengaturan', label: 'Pengaturan', Icon: IconSettings },
+  { to: '/admin/akun', label: 'Akun Admin', Icon: IconShield },
 ]
 
 const bacaCiut = () => {
@@ -31,9 +32,17 @@ export default function AdminLayout() {
   const [buka, setBuka] = useState(false) // HP: sidebar terbuka
   const timer = useRef()
 
+  const [errMuat, setErrMuat] = useState('')
   useEffect(() => {
-    getSettings().then(setSettings)
+    getSettingsAdmin().then(setSettings).catch((e) => setErrMuat(e.message))
   }, [])
+
+  // sesi habis / token ditolak server → kembali ke login
+  useEffect(() => {
+    const habis = () => navigate('/admin/login', { replace: true, state: { pesan: 'Sesi login sudah habis. Silakan masuk lagi.' } })
+    window.addEventListener('kgen:sesi-habis', habis)
+    return () => window.removeEventListener('kgen:sesi-habis', habis)
+  }, [navigate])
 
   const notify = useCallback((pesan) => {
     setToast(pesan)
@@ -81,7 +90,7 @@ export default function AdminLayout() {
           </a>
         </nav>
         <div className="side-user">
-          <span className="side-txt small">Masuk sebagai <b>{sesi.nama}</b></span>
+          <span className="side-txt small">Masuk sebagai <b>{sesi.nama}</b><br /><span className="role-tag">{sesi.role === 'superadmin' ? 'Superadmin' : 'Admin'}</span></span>
           <button type="button" className="side-out" onClick={keluar} title="Keluar"><IconLogout /><span className="side-txt">Keluar</span></button>
         </div>
       </aside>
@@ -91,10 +100,10 @@ export default function AdminLayout() {
           <button type="button" className="burger" onClick={toggle} aria-label={ciut ? 'Lebarkan menu' : 'Ciutkan menu'}>
             <IconMenu size={22} />
           </button>
-          <span className="muted small">Asma Learning Center · Tes K-Gen</span>
+          <span className="muted small">{MODE_DEMO ? <span className="demo-tag">MODE DEMO · data di browser ini</span> : 'Asma Learning Center · Tes K-Gen'}</span>
         </div>
         <div className="admin-content">
-          {settings ? <Outlet context={{ settings, setSettings, notify }} /> : <p className="muted">Memuat…</p>}
+          {errMuat ? <div className="box-lock">Gagal memuat data: {errMuat}</div> : settings ? <Outlet context={{ settings, setSettings, notify, sesi }} /> : <p className="muted">Memuat…</p>}
         </div>
       </div>
       <Toast pesan={toast} />

@@ -85,7 +85,3 @@ export const DEFAULT_SETTINGS = {
   fields: DEFAULT_FIELDS,
   soal: DEFAULT_SOAL,
 }
-
-// Akun admin DEMO — hanya untuk pengembangan (login masih simulasi di browser).
-// Ganti dengan login lewat backend sebelum dipakai sungguhan.
-export const ADMIN_DEMO = { username: 'admin', password: 'admin123', nama: 'Admin ALC' }

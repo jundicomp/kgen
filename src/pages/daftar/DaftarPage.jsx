@@ -45,7 +45,7 @@ export default function DaftarPage() {
   useEffect(() => {
     if (hasil || !mulai) return
     try {
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ step, data: { ...data, buktiNama: '' }, jawaban }))
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ step, data: { ...data, buktiNama: '', buktiFile: null }, jawaban }))
     } catch {
       /* abaikan */
     }
@@ -105,8 +105,8 @@ export default function DaftarPage() {
       sessionStorage.removeItem(DRAFT_KEY)
       setHasil(p)
       keAtas()
-    } catch {
-      setErr({ _global: 'Gagal mengirim pendaftaran. Coba lagi.' })
+    } catch (ex) {
+      setErr({ _global: ex?.message || 'Gagal mengirim pendaftaran. Coba lagi.' })
     } finally {
       setKirim(false)
     }

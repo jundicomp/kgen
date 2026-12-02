@@ -34,7 +34,7 @@ export default function PesertaPage() {
   const [hal, setHal] = useState(1)
   const [modal, setModal] = useState(null) // {jenis:'form'|'detail'|'hapus', peserta}
 
-  const muat = () => listPeserta().then(setData)
+  const muat = () => listPeserta().then(setData).catch((e) => notify(e.message))
   useEffect(() => {
     muat()
   }, [])
@@ -52,26 +52,38 @@ export default function PesertaPage() {
   const tampil = baris.slice((halaman - 1) * PER_HALAMAN, halaman * PER_HALAMAN)
 
   const ubahStatus = async (p, status) => {
-    await updatePeserta(p.id, { status })
-    notify(`${p.nama}: ${STATUS_BAYAR[status]}${status === 'lunas' ? ' — sertifikat terbit' : ''}`)
+    try {
+      await updatePeserta(p.id, { status })
+      notify(`${p.nama}: ${STATUS_BAYAR[status]}${status === 'lunas' ? ' — sertifikat terbit' : ''}`)
+    } catch (e) {
+      notify(e.message)
+    }
     muat()
   }
 
   const simpan = async (isi) => {
-    if (modal.peserta) {
-      await updatePeserta(modal.peserta.id, isi)
-      notify('Perubahan disimpan')
-    } else {
-      const p = await tambahPeserta(isi)
-      notify(`Peserta ditambahkan · ${p.nomor}`)
+    try {
+      if (modal.peserta) {
+        await updatePeserta(modal.peserta.id, isi)
+        notify('Perubahan disimpan')
+      } else {
+        const p = await tambahPeserta(isi)
+        notify(`Peserta ditambahkan · ${p.nomor}`)
+      }
+      setModal(null)
+      muat()
+    } catch (e) {
+      notify(e.message)
     }
-    setModal(null)
-    muat()
   }
 
   const hapus = async () => {
-    await hapusPeserta(modal.peserta.id)
-    notify('Data peserta dihapus')
+    try {
+      await hapusPeserta(modal.peserta.id)
+      notify('Data peserta dihapus')
+    } catch (e) {
+      notify(e.message)
+    }
     setModal(null)
     muat()
   }

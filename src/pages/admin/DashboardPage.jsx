@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
-import { listPeserta, updatePeserta, isiDataContoh } from '../../services/api'
+import { listPeserta, updatePeserta, isiDataContoh, MODE_DEMO } from '../../services/api'
 import { hitungHasil } from '../../lib/hitung'
 import { rupiah } from '../../lib/format'
 import { TIPE_KGEN, GAYA_BELAJAR, STATUS_BAYAR } from '../../config/kgen'
@@ -27,7 +27,8 @@ export default function DashboardPage() {
   const { settings, notify } = useOutletContext()
   const [data, setData] = useState(null)
 
-  const muat = () => listPeserta().then(setData)
+  const [err, setErr] = useState('')
+  const muat = () => listPeserta().then(setData).catch((e) => setErr(e.message))
   useEffect(() => {
     muat()
   }, [])
@@ -61,12 +62,17 @@ export default function DashboardPage() {
     }
   }, [data, settings])
 
+  if (err) return <div className="box-lock">Gagal memuat data: {err}</div>
   if (!s) return <p className="muted">Memuat data…</p>
 
   const verifikasi = async (p) => {
-    await updatePeserta(p.id, { status: 'lunas' })
-    notify(`${p.nama}: Lunas, sertifikat terbit`)
-    muat()
+    try {
+      await updatePeserta(p.id, { status: 'lunas' })
+      notify(`${p.nama}: Lunas, sertifikat terbit`)
+      muat()
+    } catch (e) {
+      notify(e.message)
+    }
   }
 
   if (s.n === 0)
@@ -76,7 +82,7 @@ export default function DashboardPage() {
         <p className="muted">Data akan muncul setelah ada pendaftaran dari halaman depan atau ditambahkan admin.</p>
         <div className="actions center">
           <Link to="/admin/peserta" className="btn">Tambah peserta</Link>
-          <button className="btn ghost" onClick={async () => { await isiDataContoh(); notify('Data contoh ditambahkan'); muat() }}>Isi data contoh</button>
+          {MODE_DEMO && <button className="btn ghost" onClick={async () => { await isiDataContoh(); notify('Data contoh ditambahkan'); muat() }}>Isi data contoh</button>}
         </div>
       </div>
     )

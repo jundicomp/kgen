@@ -569,3 +569,7 @@ h1, .serif { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
 .opsi-row { grid-template-columns: 26px minmax(0, 1fr) 34px; }
 @media (max-width: 1000px) { .rumus-grid { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .peta-kartu { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ===== Akun admin & mode ===== */
+.role-tag { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; background: var(--gold); color: var(--green-dark); padding: 1px 8px; border-radius: 99px; }
+.demo-tag { background: var(--gold-soft); color: var(--gold-ink); font-weight: 700; padding: 3px 10px; border-radius: 99px; font-size: 12px; }

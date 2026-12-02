@@ -31,12 +31,17 @@ export default function RumusPage() {
     if (kosong.length) return notify(`Angka ${kosong.join(', ')} belum dipasangkan ke tipe`)
     setSimpan(true)
     const soal = settings.soal.map((s, i) => ({ ...s, kunci: kunci[i] }))
-    const s = await saveSettings({ ...settings, peta, soal })
-    setSettings(s)
-    setPeta({ ...s.peta })
-    setKunci(s.soal.map((q) => [...q.kunci]))
-    setSimpan(false)
-    notify('Kunci & rumus disimpan')
+    try {
+      const s = await saveSettings({ ...settings, peta, soal })
+      setSettings(s)
+      setPeta({ ...s.peta })
+      setKunci(s.soal.map((q) => [...q.kunci]))
+      notify('Kunci & rumus disimpan')
+    } catch (e) {
+      notify(e.message)
+    } finally {
+      setSimpan(false)
+    }
   }
 
   return (
