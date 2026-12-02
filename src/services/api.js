@@ -11,7 +11,11 @@ import { buatNomorSertifikat, hitungHasil } from '../lib/hitung'
 import { hariIniISO } from '../lib/format'
 import { buatDataContoh } from './contoh'
 
-export const API_URL = (import.meta.env.VITE_API_URL || '').trim()
+// URL backend utama K-GEN. Nilai ini sengaja memiliki fallback langsung agar
+// aplikasi tetap terhubung meskipun VITE_API_URL belum disetel saat build.
+const BACKEND_DEFAULT = 'https://script.google.com/macros/s/AKfycbyBfV1-aklOjWZb3UhqAB01GYPxjgKIp3UsqxVZbgUOV4sUAeAaDUuixpGwGGDlOeid8Q/exec'
+const BACKEND_ENV = (import.meta.env.VITE_API_URL || '').trim()
+export const API_URL = (!BACKEND_ENV || BACKEND_ENV.includes('XXXXXXXX')) ? BACKEND_DEFAULT : BACKEND_ENV
 export const MODE_DEMO = !API_URL
 
 const KEY_PESERTA = 'kgen.peserta'
