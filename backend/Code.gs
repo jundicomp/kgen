@@ -27,8 +27,9 @@ const KOL_ADMIN = ['username', 'nama', 'role', 'aktif', 'salt', 'hash', 'dibuat'
 const KOL_SESI = ['token', 'username', 'nama', 'role', 'kedaluwarsa'];
 const STATUS = ['belum', 'verif', 'lunas', 'batal'];
 
-// Nilai bawaan (DUMMY) bila admin belum menyimpan pengaturan
-const DEF_PETA = { 1: 'Ti', 2: 'Te', 3: 'Ai', 4: 'Ae', 5: 'A', 6: 'Li', 7: 'Le', 8: 'Ki', 9: 'Ke' };
+// Nilai bawaan bila admin belum menyimpan pengaturan
+// Pemetaan angka → tipe sesuai aturan resmi Asma Learning Center
+const DEF_PETA = { 1: 'Li', 2: 'Ae', 3: 'Te', 4: 'Ti', 5: 'Ai', 6: 'Ke', 7: 'Ki', 8: 'Le', 9: 'A' };
 const DEF_KUNCI = Array.from({ length: 15 }, (_, i) => (i === 3 ? ['A', 'V', 'K'] : ['V', 'A', 'K']));
 const DEF_NOMOR = { prefix: 'SA', kode: '2424', cabang: 'BDG' };
 

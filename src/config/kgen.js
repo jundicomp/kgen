@@ -1,5 +1,5 @@
 // Konfigurasi dasar Tes K-Gen.
-// CATATAN: pemetaan angka → tipe dan kunci jawaban masih DUMMY.
+// CATATAN: kunci jawaban masih DUMMY (pemetaan angka → tipe sudah sesuai aturan resmi).
 // Ganti sesuai aturan asli Asma Learning Center. Nanti nilai ini dipindah
 // ke halaman Admin > Pengaturan dan disimpan di database.
 
@@ -80,8 +80,8 @@ export const DEFAULT_SETTINGS = {
   rekening: { bank: 'BSI', nomor: '1234567890', atasNama: 'Asma Learning Center' },
   waAdmin: '081200000000', // nomor WA admin (dummy) untuk tombol 'Hubungi admin'
   nomor: { prefix: 'SA', kode: '2424', cabang: 'BDG' },
-  // angka hasil tanggal lahir (1–9) → kode tipe K-Gen
-  peta: { 1: 'Ti', 2: 'Te', 3: 'Ai', 4: 'Ae', 5: 'A', 6: 'Li', 7: 'Le', 8: 'Ki', 9: 'Ke' },
+  // angka hasil tanggal lahir (1–9) → kode tipe K-Gen (aturan resmi Asma Learning Center)
+  peta: { 1: 'Li', 2: 'Ae', 3: 'Te', 4: 'Ti', 5: 'Ai', 6: 'Ke', 7: 'Ki', 8: 'Le', 9: 'A' },
   fields: DEFAULT_FIELDS,
   soal: DEFAULT_SOAL,
 }

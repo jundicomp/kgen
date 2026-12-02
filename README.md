@@ -55,6 +55,6 @@ src/
 
 ## Catatan penting
 
-- **Data masih dummy.** Pemetaan angka 1–9 → tipe K-Gen dan kunci jawaban (Admin › Kunci & Rumus), serta teks soal (Admin › Edit Form) perlu disesuaikan dengan aturan asli. Nilai bawaannya ada di `src/config/kgen.js`.
+- **Pemetaan angka 1–9 → tipe K-Gen sudah sesuai aturan resmi** (1 Li · 2 Ae · 3 Te · 4 Ti · 5 Ai · 6 Ke · 7 Ki · 8 Le · 9 A). Kunci jawaban gaya belajar dan kata karakter per elemen masih contoh. Semua bisa diubah di Admin › Kunci & Rumus; nilai bawaan ada di `src/config/kgen.js`.
 - **Lapisan data** ada di `src/services/api.js` (otomatis memilih mode backend/demo). Backend ada di `backend/Code.gs`.
 - **Hosting.** Karena memakai React Router (BrowserRouter), server perlu mengarahkan semua alamat ke `index.html` (di Netlify/Vercel ini otomatis lewat pengaturan rewrite; di Apache pakai `.htaccess`).
