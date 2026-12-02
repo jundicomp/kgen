@@ -1,7 +1,9 @@
+
 import { useState } from 'react'
 import { Navigate, useNavigate, useLocation, Link } from 'react-router-dom'
 import { TextInput } from '../../components/Form'
 import { login, getSesi, MODE_DEMO } from '../../services/api'
+import StatusKoneksi from '../../components/StatusKoneksi'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -32,6 +34,9 @@ export default function LoginPage() {
       <form className="card login" onSubmit={masuk} noValidate>
         <div className="login-logo">K-Gen</div>
         <h1>Login admin</h1>
+
+        <StatusKoneksi />
+
         <p className="muted small">Khusus pengelola Asma Learning Center.</p>
         <TextInput id="u" label="Username" value={u} onChange={(v) => { setU(v); setErr('') }} autoComplete="username" />
         <TextInput id="p" type="password" label="Kata sandi" value={p} onChange={(v) => { setP(v); setErr('') }} autoComplete="current-password" />
